@@ -119,6 +119,7 @@ details.plegable>summary{cursor:pointer;padding:12px 16px;font-weight:700}
     <div class="filtro" id="rolFiltro" role="group" aria-label="Filtrar por hospital"></div>
     <div class="rcal" id="rolCal"></div>
     <p class="rleyenda" id="rolLey"></p>
+    <div class="mimes" id="miMes" hidden></div>
     <div class="rdia" id="rolDia"></div>
     <div class="editor" id="editor"></div>
   </div>
@@ -264,6 +265,7 @@ textarea.copia{width:100%;min-height:120px;margin-top:10px;padding:10px;border:1
 <section id="resultado" data-vista="pago">
   <h2>¿Me pagaron bien? <small id="hoyTxt"></small></h2>
   <div class="hoja veredicto"><h3 id="vTit"></h3><dl class="cifras" id="vCif"></dl></div>
+  <div class="hoja estim" id="estim" hidden></div>
   <div class="meses" id="meses"></div>
   <div id="sueltos"></div>
   <div class="acciones"><button class="btn sec" id="btnResumen" type="button">Copiar resumen para reclamar</button><span class="dicho" id="resumenDicho" role="status"></span></div>
@@ -297,6 +299,18 @@ textarea.copia{width:100%;min-height:120px;margin-top:10px;padding:10px;border:1
 .leyenda{font-size:13px;color:var(--tenue);padding:0 14px 12px;margin:0}
 .leyenda .p{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--aviso);margin-right:4px}
 </style>
+<style>
+.estim{margin-top:14px;padding:16px;display:grid;gap:4px}
+.estim[hidden],.mimes[hidden],.rolmes[hidden]{display:none}
+.estim h3{font:700 19px/1.25 var(--f-tit);letter-spacing:-.02em;margin:0 0 4px}
+.efila{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--linea)}
+.efila small,.mimes small{display:block;color:var(--tenue);font-size:14px;line-height:1.35}
+.efila .num,.mimes .num{font-weight:700;font-size:18px;white-space:nowrap}
+.estim p{margin:8px 0 0;font-size:14px;color:var(--tenue)}
+.mimes{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 14px 14px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--lapicero) 8%,transparent)}
+.mimes a{color:var(--lapicero);text-decoration:none}
+.rolmes{margin:0;padding:4px 14px 10px;font-size:14.5px;line-height:1.45;color:var(--tenue)}
+</style>
 <section id="guardias" data-vista="pago">
   <h2>Mis guardias</h2>
   <p class="ayuda">Toque cada día en que hizo guardia. El hospital de guardias y el de rotación se indican por mes, porque de eso dependen la tarifa y el rebajo de transporte.</p>
@@ -306,6 +320,7 @@ textarea.copia{width:100%;min-height:120px;margin-top:10px;padding:10px;border:1
       <label class="campo"><span>Hospital de guardias</span><select id="selGh"></select></label>
       <label class="campo"><span>Hospital de rotación</span><select id="selRh"></select></label>
     </div>
+    <p class="rolmes" id="rolMes" hidden></p>
     <div class="cal" id="cal"></div>
     <p class="leyenda"><span class="p"></span>Feriado de ley. LJ lunes a jueves · V viernes · S sábado · D domingo o feriado.</p>
     <div class="lista" id="lista"></div>
@@ -477,10 +492,28 @@ function hosp(id){for(var i=0;i<S.hosp.length;i++)if(S.hosp[i].id===id)return S.
 function lugar(id){var h=hosp(id);if(h)return h.name;for(var i=0;i<SOLO_ROT.length;i++)if(SOLO_ROT[i].id===id)return SOLO_ROT[i].name;return 'Sin definir';}
 function mesDe(ym,crear){var m=S.months[ym];if(m)return m;var ks=Object.keys(S.months).filter(function(k){return k<ym;}).sort(),prev=ks.length?S.months[ks[ks.length-1]]:null;m={gh:prev?prev.gh:S.hosp[0].id,rh:prev?prev.rh:S.hosp[0].id,days:{}};if(crear)S.months[ym]=m;return m;}
 function tipoDe(ym,dia,forz){var p=ym.split('-'),y=+p[0],mo=+p[1],dow=new Date(y,mo-1,dia).getDay(),fer=(forz===true||forz===false)?forz:!!feriado(y,mo,dia);if(fer||dow===0)return 'd';if(dow===6)return 's';if(dow===5)return 'v';return 'lj';}
-function calc(ym){var m=S.months[ym],out={items:[],total:0,n:0,gh:m?m.gh:'',rh:m?m.rh:''};if(!m)return out;var h=hosp(m.gh),p=ym.split('-');
-  Object.keys(m.days).map(Number).sort(function(a,b){return a-b;}).forEach(function(dia){var g=m.days[dia],t=tipoDe(ym,dia,g.f),b=h?(+h[t]||0):0,ded=(S.tr.on&&m.rh!==m.gh&&(t==='lj'||t==='v'))?(+S.tr.amt||0):0,dow=new Date(+p[0],+p[1]-1,dia).getDay();
-    out.items.push({dia:dia,dow:dow,t:t,fer:(g.f===true||g.f===false)?g.f:!!feriado(+p[0],+p[1],dia),nomFer:feriado(+p[0],+p[1],dia),b:b,ded:ded,tot:b-ded});out.total+=b-ded;out.n++;});
+function calc(ym){var m=S.months[ym],out={items:[],total:0,n:0,gh:m?m.gh:'',rh:m?m.rh:''};if(!m)return out;var p=ym.split('-');
+  Object.keys(m.days).map(Number).sort(function(a,b){return a-b;}).forEach(function(dia){var g=m.days[dia],hid=g.h||m.gh,h=hosp(hid),t=tipoDe(ym,dia,g.f),b=h?(+h[t]||0):0,ded=(S.tr.on&&m.rh!==hid&&(t==='lj'||t==='v'))?(+S.tr.amt||0):0,dow=new Date(+p[0],+p[1]-1,dia).getDay();
+    out.items.push({otro:hid!==m.gh?hid:'',dia:dia,dow:dow,t:t,fer:(g.f===true||g.f===false)?g.f:!!feriado(+p[0],+p[1],dia),nomFer:feriado(+p[0],+p[1],dia),b:b,ded:ded,tot:b-ded});out.total+=b-ded;out.n++;});
   return out;}
+/* El rol compartido llena solo los meses. Si la persona cambia un mes a mano, ese mes deja de seguir al rol hasta que lo pida. */
+var MIO=null;
+function delRol(rows){var n={};rows.forEach(function(x){if(!x||!/^\d{4}-\d{2}-\d{2}$/.test(x.date)||!hosp(x.h)||x.h==='RET'||x.h==='MED')return;var ym=x.date.slice(0,7);(n[ym]=n[ym]||{})[+x.date.slice(8)]=x.h;});MIO=n;
+  if(S.ej&&Object.keys(n).length)S=base();if(S.ej){pintar();return;}
+  Object.keys(S.months).forEach(function(ym){if(S.months[ym].auto&&!n[ym])S.months[ym].days={};});
+  Object.keys(n).sort().forEach(function(ym){var m=S.months[ym];if(m&&!m.auto&&Object.keys(m.days).length&&Object.keys(m.days).sort().join()!==Object.keys(n[ym]).sort().join())return;if(m&&m.man&&!m.auto)return;usarRol(ym);});
+  guardar();pintar();}
+function usarRol(ym){var r=MIO&&MIO[ym],m,c={},g='',primero;if(!r)return;primero=!Object.keys(S.months).some(function(k){return k<ym||k===ym;});Object.keys(r).forEach(function(d){c[r[d]]=(c[r[d]]||0)+1;if(!g||c[r[d]]>c[g])g=r[d];});
+  m=mesDe(ym,true);var vie=m.days;m.gh=g;if(primero)m.rh=g;m.days={};Object.keys(r).forEach(function(d){m.days[d]={};if(vie[d]&&(vie[d].f===true||vie[d].f===false))m.days[d].f=vie[d].f;if(r[d]!==g)m.days[d].h=r[d];});m.auto=true;delete m.man;}
+function aMano(m){if(m.auto){delete m.auto;m.man=true;}}
+function pintarRolPago(){var e=$('estim'),fs=S.ej?[]:filas().filter(function(f){return f.st==='plazo';}),m=S.months[S.cur],r=MIO&&MIO[S.cur],q=$('rolMes'),ms=$('miMes');
+  if(!e)return;e.hidden=!fs.length;
+  if(fs.length){var tot=0;e.innerHTML='<h3>Próximos pagos de guardias, estimados</h3>'+fs.map(function(f){tot+=f.c.total;return '<div class="efila"><div><b>'+MESES[+mas(f.ym,2).slice(5)-1].replace(/^./,function(x){return x.toUpperCase();})+' '+mas(f.ym,2).slice(0,4)+'</b><small>'+f.c.n+(f.c.n===1?' guardia':' guardias')+' de '+MESES[+f.ym.slice(5)-1]+' en '+esc(lugar(f.c.gh))+(S.months[f.ym].auto?'':' · anotadas a mano')+'</small></div><span class="num">'+col(f.c.total)+'</span></div>';}).join('')+'<p>Montos brutos, antes de rebajos'+(fs.some(function(f){return f.c.gh==='HSRA';})?'. Alajuela paga por horas y suele dar cerca de 10 % menos que la tabla':'')+'. El mes de pago supone que la constancia se entregó antes del 9.</p>';}
+  if(m&&m.auto)q.innerHTML='Estas guardias vienen del rol y se actualizan solas. Revise el hospital de rotación: de él depende el rebajo de transporte.';
+  else if(r&&!S.ej)q.innerHTML='Este mes lo cambió a mano. En el rol tiene: '+Object.keys(r).join(', ')+'. <button type="button" class="btn sec chico" id="rolUsar">Usar las del rol</button>';
+  else q.innerHTML=MIO&&window.OJO&&OJO.nombre?'El rol no tiene guardias a nombre de '+esc(OJO.nombre)+' en '+nom(S.cur)+'. Si las hizo, márquelas aquí.':'';
+  q.hidden=!q.innerHTML;
+  var c=S.ej?{n:0}:calc(R.mes);ms.hidden=!(c.n&&MIO&&MIO[R.mes]);if(c.n)ms.innerHTML='<div><b>Sus guardias de '+nom(R.mes)+'</b><small>'+c.items.map(function(i){return i.dia;}).join(', ')+' · pago estimado en '+nom(mas(R.mes,2))+'</small></div><a href="#pago" class="num">'+col(c.total)+'</a>';}
 function limite(ym){var p=mas(ym,2).split('-');return new Date(+p[0],+p[1],0,23,59,59);}
 function filas(){var set={};Object.keys(S.months).forEach(function(k){if(Object.keys(S.months[k].days).length)set[k]=1;});S.pays.forEach(function(p){if(p.ym)set[p.ym]=1;});var hoy=new Date();
   return Object.keys(set).sort().map(function(ym){var c=calc(ym),ps=S.pays.filter(function(p){return p.ym===ym;}),paid=ps.reduce(function(a,p){return a+p.amt;},0),st;
@@ -493,18 +526,18 @@ function ejemplo(){var s=base();s.ej=true;s.cur='2026-10';
   var prev=S;S=s;var a=calc('2026-08').total,b=calc('2026-09'),bMenos=b.total-b.items[2].tot;S=prev;
   s.pays=[{id:'e1',date:'2026-10-16',amt:Math.round(a*100)/100,ym:'2026-08'},{id:'e2',date:'2026-11-13',amt:Math.round(bMenos*100)/100,ym:'2026-09'}];return s;}
 
-function pintar(){pintarResultado();pintarMes();pintarPagos();pintarTarifas();$('ejemplo').classList.toggle('ver',!!S.ej);}
+function pintar(){pintarResultado();pintarMes();pintarPagos();pintarTarifas();if(typeof R!=='undefined'&&R)pintarRolPago();$('ejemplo').classList.toggle('ver',!!S.ej);}
 function pintarResultado(){var fs=filas(),hoy=new Date();$('hoyTxt').textContent='al '+hoy.getDate()+' de '+MESES[hoy.getMonth()]+' de '+hoy.getFullYear();
   var falta=fs.filter(function(f){return f.st==='falta';}),menos=fs.filter(function(f){return f.st==='menos';}),plazo=fs.filter(function(f){return f.st==='plazo';}),esp=0,pag=0,deben=0;
   fs.forEach(function(f){pag+=f.paid;if(f.st!=='plazo')esp+=f.c.total;if(f.st==='falta')deben+=f.c.total;if(f.st==='menos')deben-=f.dif;});
   var t=$('vTit');t.className='';
   if(!fs.length){t.textContent='Aún no hay guardias ni boletas cargadas.';}
   else if(falta.length||menos.length){t.className='mal';var partes=[];if(falta.length)partes.push(falta.length===1?'un mes sin pago':falta.length+' meses sin pago');if(menos.length)partes.push(menos.length===1?'un mes incompleto':menos.length+' meses incompletos');t.textContent='Le deben cerca de '+col(deben)+': '+partes.join(' y ')+'.';}
-  else{t.className='ok';t.textContent=plazo.length?'Todo lo vencido está pagado. Lo demás sigue en plazo.':'Todas las guardias registradas están pagadas.';}
+  else{t.className='ok';t.textContent=plazo.length===fs.length?'Ningún pago está vencido. Sus guardias siguen en plazo.':plazo.length?'Todo lo vencido está pagado. Lo demás sigue en plazo.':'Todas las guardias registradas están pagadas.';}
   $('vCif').innerHTML='<div><dt>Esperado ya vencido</dt><dd>'+col(esp)+'</dd></div><div><dt>Pagado en boletas</dt><dd>'+col(pag)+'</dd></div><div><dt>Aún en plazo</dt><dd>'+col(plazo.reduce(function(a,f){return a+f.c.total;},0))+'</dd></div>';
   $('meses').innerHTML=fs.slice().reverse().map(function(f){var se=SELLO[f.st],c=f.c,dc=f.st==='plazo'||f.st==='falta'?'':(f.dif<0?' neg':(f.st==='mas'?' pos':''));
     var sub=c.n?(c.n+(c.n===1?' guardia':' guardias')+' en '+esc(lugar(c.gh))+' · rotación en '+esc(lugar(c.rh))):'Sin guardias registradas en este mes';
-    var g=c.items.map(function(i){return '<tr><td>'+DIAS[i.dow]+' '+i.dia+(i.fer&&i.dow!==0?' (feriado)':'')+'<br><small style="color:var(--tenue)">'+TIPO[i.t]+(i.ded?' · menos transporte '+col(i.ded):'')+'</small></td><td class="num">'+col(i.tot)+'</td></tr>';}).join('');
+    var g=c.items.map(function(i){return '<tr><td>'+DIAS[i.dow]+' '+i.dia+(i.fer&&i.dow!==0?' (feriado)':'')+'<br><small style="color:var(--tenue)">'+TIPO[i.t]+(i.otro?' · '+esc(lugar(i.otro)):'')+(i.ded?' · menos transporte '+col(i.ded):'')+'</small></td><td class="num">'+col(i.tot)+'</td></tr>';}).join('');
     var p=f.ps.map(function(x){return '<tr><td>Boleta del '+fechaLarga(x.date)+'</td><td class="num">'+col(x.amt)+'</td></tr>';}).join('');
     var nota={ok:'El pago coincide con lo esperado dentro del margen tolerado.',menos:'Llegó menos de lo esperado. Revise si falta una guardia completa o si el hospital reconoció menos horas.',mas:'Llegó más de lo esperado. Puede incluir guardias de otro mes o un ajuste; conviene revisarlo antes de que lo rebajen.',falta:'Ya pasó el plazo normal de pago, que venció el '+fechaLarga(isoDe(limite(f.ym)))+'. Pregunte en el hospital de guardias si la constancia se tramitó.',plazo:'El pago se espera en '+nom(mas(f.ym,2))+', si la constancia se entregó antes del 9 de '+MESES[+mas(f.ym,1).split('-')[1]-1]+'.',rev:'Hay un pago asignado a este mes, pero no hay guardias marcadas. Marque las guardias o reasigne la boleta.'}[f.st];
     return '<details class="hoja mes"><summary><div><div class="tit">'+nom(f.ym)+'</div><div class="sub">'+sub+'</div></div><span class="sello '+se[1]+'">'+se[0]+'</span><div class="tres"><div><span>Esperado</span><b>'+col(c.total)+'</b></div><div><span>Pagado</span><b>'+(f.ps.length?col(f.paid):'—')+'</b></div><div><span>Diferencia</span><b class="'+dc.trim()+'">'+(f.ps.length?col(f.dif):'—')+'</b></div></div></summary><div class="det"><p class="nota">'+nota+'</p>'+(g?'<div><h4>Guardias</h4><table>'+g+'</table></div>':'')+(p?'<div><h4>Pagos asignados</h4><table>'+p+'</table></div>':'')+'</div></details>';}).join('');
@@ -522,7 +555,7 @@ function pintarMes(){var ym=S.cur,m=mesDe(ym,false),p=ym.split('-'),y=+p[0],mo=+
     h+='<button type="button" data-dia="'+d+'" aria-pressed="'+on+'" class="'+(fer?'fer ':'')+(dow===0||dow===6?'finde':'')+'" aria-label="'+DIAS[dow]+' '+d+(fer?', feriado: '+fer:'')+(on?', con guardia':'')+'"><b>'+d+'</b><i>'+CORTO[t]+'</i></button>';}
   $('cal').innerHTML=h;
   var c=calc(ym);
-  $('lista').innerHTML=c.n?c.items.map(function(i){return '<div class="fila"><div><b style="text-transform:capitalize">'+DIAS[i.dow]+' '+i.dia+'</b> <small>'+TIPO[i.t]+(i.nomFer?' · '+esc(i.nomFer):'')+(i.ded?' · menos transporte':'')+'</small></div><span class="num">'+col(i.tot)+'</span><label><input type="checkbox" data-fer="'+i.dia+'"'+(i.fer?' checked':'')+'> Pagar como feriado</label></div>';}).join('')+'<div class="total"><span>Esperado en '+nom(ym)+'</span><span class="num">'+col(c.total)+'</span></div>':'<span style="color:var(--tenue)">Sin guardias marcadas en '+nom(ym)+'.</span>';}
+  $('lista').innerHTML=c.n?c.items.map(function(i){return '<div class="fila"><div><b style="text-transform:capitalize">'+DIAS[i.dow]+' '+i.dia+'</b> <small>'+TIPO[i.t]+(i.nomFer?' · '+esc(i.nomFer):'')+(i.otro?' · '+esc(lugar(i.otro)):'')+(i.ded?' · menos transporte':'')+'</small></div><span class="num">'+col(i.tot)+'</span><label><input type="checkbox" data-fer="'+i.dia+'"'+(i.fer?' checked':'')+'> Pagar como feriado</label></div>';}).join('')+'<div class="total"><span>Esperado en '+nom(ym)+'</span><span class="num">'+col(c.total)+'</span></div>':'<span style="color:var(--tenue)">Sin guardias marcadas en '+nom(ym)+'.</span>';}
 
 function mesesParaPago(p){var set={};Object.keys(S.months).forEach(function(k){if(Object.keys(S.months[k].days).length)set[k]=1;});var pm=p.date.slice(0,7);[1,2,3].forEach(function(n){set[mas(pm,-n)]=1;});if(p.ym)set[p.ym]=1;return Object.keys(set).sort().reverse();}
 function pintarPagos(){var ps=S.pays.slice().sort(function(a,b){return a.date<b.date?1:-1;});
@@ -603,11 +636,12 @@ $('redFiltro').onclick=function(e){var b=e.target.closest('button');if(!b)return
 redFiltro();redPintar();
 
 document.querySelector('.subnav').onclick=function(e){var b=e.target.closest('button[data-ir]');if(b)$(b.getAttribute('data-ir')).scrollIntoView();};
-$('mesAnt').onclick=function(){S.cur=mas(S.cur,-1);guardar();pintarMes();};
-$('mesSig').onclick=function(){S.cur=mas(S.cur,1);guardar();pintarMes();};
-$('selGh').onchange=function(){mesDe(S.cur,true).gh=this.value;cambio();};
+$('mesAnt').onclick=function(){S.cur=mas(S.cur,-1);guardar();pintarMes();pintarRolPago();};
+$('rolMes').onclick=function(e){if(e.target.id==='rolUsar'){usarRol(S.cur);cambio();}};
+$('mesSig').onclick=function(){S.cur=mas(S.cur,1);guardar();pintarMes();pintarRolPago();};
+$('selGh').onchange=function(){var m=mesDe(S.cur,true);aMano(m);m.gh=this.value;Object.keys(m.days).forEach(function(d){delete m.days[d].h;});cambio();};
 $('selRh').onchange=function(){mesDe(S.cur,true).rh=this.value;cambio();};
-$('cal').onclick=function(e){var b=e.target.closest('button[data-dia]');if(!b)return;var m=mesDe(S.cur,true),d=b.getAttribute('data-dia');if(m.days[d])delete m.days[d];else m.days[d]={};cambio();var n=$('cal').querySelector('button[data-dia="'+d+'"]');if(n)n.focus();};
+$('cal').onclick=function(e){var b=e.target.closest('button[data-dia]');if(!b)return;var m=mesDe(S.cur,true),d=b.getAttribute('data-dia');aMano(m);if(m.days[d])delete m.days[d];else m.days[d]={};cambio();var n=$('cal').querySelector('button[data-dia="'+d+'"]');if(n)n.focus();};
 $('lista').onchange=function(e){var d=e.target.getAttribute('data-fer');if(!d)return;var m=mesDe(S.cur,true);if(m.days[d]){m.days[d].f=e.target.checked;cambio();}};
 $('pagos').onchange=function(e){var id=e.target.getAttribute('data-pago');if(!id)return;S.pays.forEach(function(p){if(p.id===id)p.ym=e.target.value;});cambio();};
 $('pagos').onclick=function(e){var id=e.target.getAttribute('data-quitar');if(!id)return;S.pays=S.pays.filter(function(p){return p.id!==id;});cambio();};
@@ -649,7 +683,8 @@ function isoDia(ym,d){return ym+'-'+pad(d);}
 function fechaDia(iso){var p=iso.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);return DIAS[d.getDay()]+' '+(+p[2])+' de '+MESES[+p[1]-1];}
 function pintarVent(){var h=new Date(),m=new Date(h.getFullYear(),h.getMonth(),h.getDate()+1),hi=isoDe(h),mi=isoDe(m),cu=cumplesDe(hi).map(function(c){return c.n;}),ch=$('cumHoy');ch.hidden=!cu.length;ch.textContent=cu.length?'Hoy '+(cu.length===1?'cumple años ':'cumplen años ')+cu.join(' y ')+'.':'';$('rolHoyTxt').textContent='hoy, '+fechaDia(hi);
   $('vent').innerHTML=RH.map(function(x){var a=R.hoy[hi+'_'+x.id],b=R.hoy[mi+'_'+x.id];return '<div class="'+(x.id==='RET'?'ret':'')+'"><span>'+esc(x.name)+'</span><b class="'+(a&&a.n?'':'nadie')+'">'+(a&&a.n?esc(a.n)+(nivel(a.n)?' <span class="num" style="display:inline;font-size:12px;font-weight:600;color:var(--tenue)">'+nivel(a.n)+'</span>':''):(R.est==='ok'?'Sin asignar':'—'))+'</b><small>Mañana: '+(b&&b.n?esc(b.n):'sin asignar')+'</small></div>';}).join('');}
-function pintarRol(){var av=$('rolAviso'),t={cargando:'Cargando el rol compartido…',lento:'El rol compartido todavía no responde. Puede que no haya conexión; la página lo seguirá intentando.',sin:'El rol compartido solo se puede ver con la sesión iniciada en Claude y con acceso a esta página. El cálculo de pago de abajo funciona igual sin él.'}[R.est];
+function pintarRol(){pintarRolBase();pintarRolPago();}
+function pintarRolBase(){var av=$('rolAviso'),t={cargando:'Cargando el rol compartido…',lento:'El rol compartido todavía no responde. Puede que no haya conexión; la página lo seguirá intentando.',sin:'El rol compartido solo se puede ver con la sesión iniciada en Claude y con acceso a esta página. El cálculo de pago de abajo funciona igual sin él.'}[R.est];
   if(R.est==='ok'&&R.ro)t='Usted puede ver el rol, pero no modificarlo. Para registrar un cambio, elija el día en el calendario y copie la solicitud para quien administra la página.';
   av.hidden=!t;av.textContent=t||'';pintarVent();
   var p=R.mes.split('-'),y=+p[0],mo=+p[1],hi=isoDe(new Date()),h='';$('rolTit').textContent=nom(R.mes);
@@ -694,7 +729,7 @@ function iniciarRol(){if(!window.claude||!window.claude.use){R.est='sin';pintarR
     db.doc('rol/config').onSnapshot(function(s){var d=s.exists?s.data():null;R.cfg={res:(d&&Array.isArray(d.res)?d.res:[]).map(String),ret:(d&&Array.isArray(d.ret)?d.ret:[]).map(String),med:(d&&Array.isArray(d.med)?d.med:[]).map(String),jefes:(d&&Array.isArray(d.jefes)?d.jefes:[]).map(String),niv:(function(o){var r={};if(o&&typeof o==='object')Object.keys(o).forEach(function(k){if(/^R[1-5]$/.test(o[k]))r[k]=o[k];});return r;})(d&&d.niv),drive:(d&&typeof d.drive==='string'&&/^https:\/\//.test(d.drive))?d.drive:'',zoom:(d&&typeof d.zoom==='string'&&/^https:\/\//.test(d.zoom))?d.zoom:'',cumples:(d&&Array.isArray(d.cumples)?d.cumples:[]).filter(function(c){return c&&typeof c.n==='string'&&/^\d{2}-\d{2}$/.test(c.md);}).map(function(c){return {n:c.n,md:c.md};})};if(!s.metadata||!s.metadata.fromCache){R.cfgOk=true;clearTimeout(reloj);R.est='ok';}pintarRol();if(R.sel&&document.activeElement&&!$('editor').contains(document.activeElement))pintarEditor();},function(){clearTimeout(reloj);R.est='sin';pintarRol();});
     var h=new Date(),m=new Date(h.getFullYear(),h.getMonth(),h.getDate()+1);
     db.collection('turnos').where('date','in',[isoDe(h),isoDe(m)]).onSnapshot(function(q){R.hoy={};q.docs.forEach(function(x){var d=x.data();if(d&&d.date&&d.h)R.hoy[d.date+'_'+d.h]=d;});pintarVent();},function(){});
-    suscribirMes();suscribirAg();suscribirPend();},function(){clearTimeout(reloj);R.est='sin';pintarRol();});
+    suscribirMes();suscribirAg();suscribirPend();if(window.OJO&&OJO.nombre)db.collection('turnos').where('n','==',OJO.nombre).onSnapshot(function(q){delRol(q.docs.map(function(x){return x.data();}).filter(Boolean));},function(){});},function(){clearTimeout(reloj);R.est='sin';pintarRol();});
   window.claude.use('user').then(function(u){if(u&&u.can)u.can('data.write').then(function(v){if(v===false){R.ro=true;pintarRol();if(R.sel)pintarEditor();}});},function(){});}
 $('rolAnt').onclick=function(){R.mes=mas(R.mes,-1);R.sel=null;R.dia=null;suscribirMes();pintarRol();pintarEditor();};
 $('rolSig').onclick=function(){R.mes=mas(R.mes,1);R.sel=null;R.dia=null;suscribirMes();pintarRol();pintarEditor();};
