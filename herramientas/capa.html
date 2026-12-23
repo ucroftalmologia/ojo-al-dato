@@ -48,23 +48,22 @@ body:not([data-rol="admin"]) #accesos{display:none}
     </form>
     <form data-paso="crear" id="fCrear" novalidate>
       <h2>Crear mi cuenta</h2>
-      <p>Use el mismo correo que la jefatura anotó en la lista. Ahí mismo le llegarán los recordatorios de sus clases.</p>
+      <p>Use el mismo correo que la jefatura anotó en la lista. Los avisos de sus clases le aparecen aquí al entrar.</p>
       <label for="cCorreo">Correo</label><input id="cCorreo" type="email" autocomplete="email" inputmode="email" required>
       <label for="cClave">Contraseña, de 8 caracteres o más</label><input id="cClave" type="password" autocomplete="new-password" minlength="8" required>
       <button class="btn" type="submit">Crear mi cuenta</button>
       <div class="otros"><button type="button" class="enlace" data-ir-a="login">Ya tengo cuenta</button></div>
     </form>
-    <form data-paso="olvido" id="fOlvido" novalidate>
-      <h2>Recuperar la contraseña</h2>
-      <p>Escriba su correo y le enviamos un enlace para poner una contraseña nueva.</p>
-      <label for="oCorreo">Correo</label><input id="oCorreo" type="email" autocomplete="email" inputmode="email" required>
-      <button class="btn" type="submit">Enviar el enlace</button>
-      <div class="otros"><button type="button" class="enlace" data-ir-a="login">Volver a entrar</button></div>
-    </form>
+    <div data-paso="olvido">
+      <h2>Olvidé mi contraseña</h2>
+      <p>Escriba a la jefatura o a quien administra Ojo al dato y pida que le restablezcan el acceso. Después podrá crear su cuenta de nuevo con el mismo correo y una contraseña nueva.</p>
+      <button class="btn sec" type="button" data-ir-a="login">Volver a entrar</button>
+    </div>
     <form data-paso="nueva" id="fNueva" novalidate>
       <h2>Contraseña nueva</h2>
       <label for="nClave">Contraseña, de 8 caracteres o más</label><input id="nClave" type="password" autocomplete="new-password" minlength="8" required>
       <button class="btn" type="submit">Guardar la contraseña</button>
+      <div class="otros"><button type="button" class="enlace" id="nCancelar">Cancelar</button></div>
     </form>
     <div data-paso="fuera">
       <h2>Su correo no está en la lista</h2>
@@ -160,14 +159,12 @@ g('fCrear').onsubmit=function(e){e.preventDefault();var c=correoDe('cCorreo'),k=
   ocupar(f,true);decir('Creando la cuenta…');sb.auth.signUp({email:c,password:k,options:{emailRedirectTo:aqui}}).then(function(r){ocupar(f,false);if(r.error){decir(traducir(r.error),'mal');return;}
     if(r.data&&r.data.session)return;
     if(r.data&&r.data.user&&r.data.user.identities&&!r.data.user.identities.length){ver('login','Ese correo ya tiene cuenta. Entre con su contraseña o recupérela.','mal');return;}
-    ver('login','Le enviamos un correo a '+c+'. Abra el enlace para confirmar y luego entre aquí.','bien');},function(x){ocupar(f,false);decir(traducir(x),'mal');});};
-g('fOlvido').onsubmit=function(e){e.preventDefault();var c=correoDe('oCorreo'),f=this;if(!valido(c)){decir('Escriba un correo válido.','mal');return;}
-  ocupar(f,true);decir('Enviando…');sb.auth.resetPasswordForEmail(c,{redirectTo:aqui}).then(function(r){ocupar(f,false);if(r.error){decir(traducir(r.error),'mal');return;}ver('login','Si ese correo tiene cuenta, ya le enviamos el enlace para cambiar la contraseña.','bien');},function(x){ocupar(f,false);decir(traducir(x),'mal');});};
+    ver('login','La cuenta quedó creada, pero falta activarla. Avise a quien administra Ojo al dato.','mal');},function(x){ocupar(f,false);decir(traducir(x),'mal');});};
 g('fNueva').onsubmit=function(e){e.preventDefault();var k=g('nClave').value,f=this;if(k.length<8){decir('La contraseña debe tener 8 caracteres o más.','mal');return;}
-  ocupar(f,true);decir('Guardando…');sb.auth.updateUser({password:k}).then(function(r){ocupar(f,false);if(r.error){decir(traducir(r.error),'mal');return;}recuperando=false;decir('');sb.auth.getSession().then(function(s){entrar(s.data.session);});},function(x){ocupar(f,false);decir(traducir(x),'mal');});};
+  ocupar(f,true);decir('Guardando…');sb.auth.updateUser({password:k}).then(function(r){ocupar(f,false);if(r.error){decir(traducir(r.error),'mal');return;}recuperando=false;g('nClave').value='';if(dentro){capa.classList.remove('ver');decir('');var sd=g('sesDicho');if(sd){sd.textContent='Contraseña cambiada.';setTimeout(function(){sd.textContent='';},6000);}return;}decir('');sb.auth.getSession().then(function(s){entrar(s.data.session);});},function(x){ocupar(f,false);decir(traducir(x),'mal');});};
 g('fueraSalir').onclick=function(){sb.auth.signOut();};
 g('fallaOtra').onclick=function(){location.reload();};
-document.addEventListener('click',function(e){if(e.target&&e.target.id==='sesSalir')sb.auth.signOut();});
+document.addEventListener('click',function(e){var id=e.target&&e.target.id;if(id==='sesSalir')sb.auth.signOut();else if(id==='sesClave')ver('nueva');else if(id==='nCancelar'){if(dentro){capa.classList.remove('ver');decir('');}else{recuperando=false;sb.auth.signOut();ver('login');}}});
 
 /* Accesos: quién puede entrar y con qué rol. Solo administración. */
 var ROLES={residente:1,jefe:1,admin:1};
