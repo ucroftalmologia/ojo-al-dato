@@ -98,6 +98,7 @@ function fotoLista(t,rows){return {docs:rows.map(function(r){return fotoDoc(t,r)
 function ruta(p){var a=String(p).split('/');return a[0]==='rol'?{t:'config',id:a.slice(1).join('/')}:{t:a[0],id:a.slice(1).join('/')};}
 var vivos=[];
 function avisar(t){vivos.forEach(function(v){if(v.t===t)v.correr();});if(t==='agenda'&&OJO.avisos)OJO.avisos();}
+OJO.avisar=avisar;
 function vivo(t,pedir,cb,err){var muerto=false,ult=null,v={t:t,correr:function(){pedir().then(function(res){if(muerto)return;if(res.error){if(ult===null&&err)err(res.error);return;}var s=JSON.stringify(res.data);if(s===ult)return;ult=s;cb(res.data);},function(e){if(!muerto&&ult===null&&err)err(e);});}};vivos.push(v);v.correr();return function(){muerto=true;var i=vivos.indexOf(v);if(i>=0)vivos.splice(i,1);};}
 setInterval(function(){if(!document.hidden)vivos.forEach(function(v){v.correr();});},30000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)vivos.forEach(function(v){v.correr();});});

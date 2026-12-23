@@ -27,7 +27,23 @@ s=rep(s,'por:yo,nota:nota','por:(window.OJO&&(OJO.nombre||OJO.correo))||yo,nota:
 s=rep(s,"A.panel={tipo:'correo',ev:b2};pintarPanel();$('agPanel').scrollIntoView({block:'nearest'});$('agDicho').textContent='Clase marcada como dada.';","A.panel=null;pintarPanel();$('agDicho').textContent='Clase marcada como dada. A quien la dio le aparece el aviso de subirla al Drive.';if(window.OJO&&OJO.avisos)OJO.avisos();")
 s=rep(s,'<label class="campo"><span>Correo de quien da la clase</span>','<label class="campo" hidden><span>Correo de quien da la clase</span>')
 s=rep(s,'</header>','</header>\n<div class="avisos" id="avisos" hidden aria-live="polite"></div>')
+# cargar el mes: solo jefatura y administración
+s=rep(s,'  <div class="hoja" style="margin-top:12px"><div class="mesnav" style="border-bottom:0"><h3 style="text-align:left;font-size:18px">Cambios de guardia registrados</h3>','''  <details class="hoja plegable" id="cargarMes" style="margin-top:12px"><summary>Cargar el mes</summary>
+    <div class="listas">
+      <p style="margin:0 0 12px;color:var(--tenue);font-size:15px">Copie el rol de Excel, Google Sheets, Word o WhatsApp y péguelo aquí. Antes de guardar verá cómo quedó.</p>
+      <div class="dos"><label class="campo"><span>Mes</span><select id="cmMes"></select></label><label class="campo"><span>Rol de</span><select id="cmHosp"><option value="HM">Hospital México</option><option value="HSRA">San Rafael de Alajuela</option><option value="HSJD">San Juan de Dios</option><option value="RET">Retina</option></select></label></div>
+      <label class="campo"><span>Rol copiado</span><textarea id="cmTxt" spellcheck="false" placeholder="1 Pablo Cortés&#10;2 Naomi Muschler&#10;3 Diana Campos"></textarea></label>
+      <p style="margin:6px 0 0;font-size:14px;color:var(--tenue)">Sirve una lista por día, un calendario, o cada persona con sus días (Pablo: 4, 8, 12). Si la tabla trae una columna por hospital, incluya los encabezados y se cargan todos juntos.</p>
+      <div class="acciones"><button class="btn" type="button" id="cmRevisar">Revisar</button><span class="dicho" id="cmDicho" role="status"></span></div>
+      <div id="cmVista"></div>
+    </div>
+  </details>
+'''+'  <div class="hoja" style="margin-top:12px"><div class="mesnav" style="border-bottom:0"><h3 style="text-align:left;font-size:18px">Cambios de guardia registrados</h3>')
+capa+=open('herramientas/cargar.html',encoding='utf-8').read()
 k=s.rindex('<script>')
 s=s[:k]+capa+s[k:]
+# cargar.html usa funciones internas del app: se le prestan al final del bloque principal
+z=s.rindex('</script>');z=s[:z].rstrip().rindex('})();')
+s=s[:z]+"window.R=R;window.RH=RH;window.nom=nom;window.corto=corto;window.fechaDia=fechaDia;window.rhNom=rhNom;window.suscribirMes=suscribirMes;window.pintarRol=pintarRol;window.pintarEditor=pintarEditor;\n"+s[z:]
 open('index.html','w',encoding='utf-8').write(s)
 print(len(s))
