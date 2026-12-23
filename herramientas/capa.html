@@ -24,6 +24,15 @@
 body:not([data-rol="jefe"]):not([data-rol="admin"]) #rol details.plegable{display:none}
 body:not([data-rol="admin"]) #accesos{display:none}
 #accesos .listas{padding:0 16px 16px}
+.avisos{display:grid;gap:10px;margin:0 0 14px}
+.aviso{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 16px;border-radius:16px;background:var(--hoja);border:1px solid color-mix(in srgb,var(--linea) 55%,transparent);border-left:4px solid var(--lapicero)}
+.aviso.hoy{border-left-color:var(--acento)}
+.aviso .txt{flex:1 1 220px;min-width:0;font-size:15.5px;line-height:1.4}
+.aviso .txt{color:var(--tinta)}
+.aviso .txt b{display:block;color:var(--tinta);font:700 16.5px/1.3 var(--f-tit);letter-spacing:-.01em}
+.aviso .txt span{color:var(--tenue)}
+.aviso .hacer{display:flex;flex-wrap:wrap;gap:8px}
+.aviso .btn{white-space:nowrap}
 </style>
 <div class="acceso ver" id="acceso" data-ver="espera" role="dialog" aria-modal="true" aria-label="Entrar a Ojo al dato">
   <div class="caja">
@@ -89,7 +98,7 @@ function fotoDoc(t,row){return {id:row?row.id:null,exists:!!row,data:function(){
 function fotoLista(t,rows){return {docs:rows.map(function(r){return fotoDoc(t,r);})};}
 function ruta(p){var a=String(p).split('/');return a[0]==='rol'?{t:'config',id:a.slice(1).join('/')}:{t:a[0],id:a.slice(1).join('/')};}
 var vivos=[];
-function avisar(t){vivos.forEach(function(v){if(v.t===t)v.correr();});}
+function avisar(t){vivos.forEach(function(v){if(v.t===t)v.correr();});if(t==='agenda'&&OJO.avisos)OJO.avisos();}
 function vivo(t,pedir,cb,err){var muerto=false,ult=null,v={t:t,correr:function(){pedir().then(function(res){if(muerto)return;if(res.error){if(ult===null&&err)err(res.error);return;}var s=JSON.stringify(res.data);if(s===ult)return;ult=s;cb(res.data);},function(e){if(!muerto&&ult===null&&err)err(e);});}};vivos.push(v);v.correr();return function(){muerto=true;var i=vivos.indexOf(v);if(i>=0)vivos.splice(i,1);};}
 setInterval(function(){if(!document.hidden)vivos.forEach(function(v){v.correr();});},30000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)vivos.forEach(function(v){v.correr();});});
@@ -135,6 +144,7 @@ function entrar(sesion){
     var s=g('sesion');if(s){g('sesNombre').textContent=OJO.nombre||OJO.correo;g('sesRol').textContent=p.rol==='admin'?'Administración':p.rol==='jefe'?'Jefatura':'';s.hidden=false;}
     capa.classList.remove('ver');soltar(db);
     if(p.rol==='admin')cargarAccesos();
+    pintarAvisos();
   },function(){dentro=false;ver('falla');});
 }
 sb.auth.onAuthStateChange(function(ev,sesion){
@@ -172,5 +182,24 @@ document.addEventListener('click',function(e){if(!e.target||e.target.id!=='accGu
   d.textContent='Guardando…';
   sb.from('personas').upsert(filas).then(function(r){if(r.error)throw r.error;if(!quitar.length)return;return sb.from('personas').delete().in('correo',quitar).then(function(r2){if(r2.error)throw r2.error;});})
     .then(function(){d.textContent='Guardado: '+filas.length+(filas.length===1?' persona puede entrar.':' personas pueden entrar.');cargarAccesos();},function(x){d.textContent='No se pudo guardar. '+(x&&x.message||'');});});
+/* Recordatorios dentro del app: una semana antes de dar una clase y, desde la tarde de ese día, subirla al Drive. */
+function sinTildes(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();}
+function isoLocal(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function escAv(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var DS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],MS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'];
+function subida(id){try{return localStorage.getItem('ojo-subida-'+id)==='1';}catch(e){return false;}}
+function pintarAvisos(){var caja=g('avisos');if(!caja||!OJO.nombre)return;var yoN=sinTildes(OJO.nombre);if(!yoN)return;
+  var hoy=new Date(),h0=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()),desde=new Date(h0),hasta=new Date(h0);desde.setDate(desde.getDate()-7);hasta.setDate(hasta.getDate()+7);
+  Promise.all([sb.from('agenda').select('id,date,hora,tit,quien,est,tipo').gte('date',isoLocal(desde)).lte('date',isoLocal(hasta)).order('date'),sb.from('config').select('data').eq('id','config').limit(1)]).then(function(r){
+    if(r[0].error)return;var drive=(r[1].data&&r[1].data[0]&&r[1].data[0].data&&/^https:\/\//.test(r[1].data[0].data.drive||''))?r[1].data[0].data.drive:'',h='',iso=isoLocal(h0),sube='';
+    r[0].data.forEach(function(e){if(e.est==='pend'||sinTildes(e.quien).indexOf(yoN)<0)return;var p=String(e.date).split('-'),f=new Date(+p[0],+p[1]-1,+p[2]),dias=Math.round((f-h0)/864e5),cuando=DS[f.getDay()]+' '+f.getDate()+' de '+MS[f.getMonth()]+(e.hora?', '+e.hora:''),tit=escAv(e.tit||'Clase');
+      var toca=e.est==='dada'||dias<0||(dias===0&&hoy.getHours()>=12);
+      if(toca){if(subida(e.id))return;sube+='<div class="aviso hoy"><div class="txt"><b>Suba su clase al Drive</b>'+tit+' <span>· '+(dias===0?'la dio hoy':'la dio el '+cuando)+'</span></div><div class="hacer">'+(drive?'<a class="btn sec chico" href="'+escAv(drive)+'" target="_blank" rel="noopener">Abrir el Drive</a>':'')+'<button type="button" class="btn chico" data-subida="'+escAv(e.id)+'">Ya la subí</button></div></div>';}
+      else h+='<div class="aviso'+(dias<=1?' hoy':'')+'"><div class="txt"><b>'+(dias===0?'Hoy da una clase':dias===1?'Mañana da una clase':'Da una clase en '+dias+' días')+'</b>'+tit+' <span>· '+cuando+'</span></div></div>';});
+    h=sube+h;caja.innerHTML=h;caja.hidden=!h;},function(){});}
+OJO.avisos=function(){setTimeout(pintarAvisos,400);};
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-subida]');if(!b)return;try{localStorage.setItem('ojo-subida-'+b.getAttribute('data-subida'),'1');}catch(x){}pintarAvisos();});
+setInterval(function(){if(!document.hidden&&dentro)pintarAvisos();},10*60000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&dentro)pintarAvisos();});
 })();
 </script>

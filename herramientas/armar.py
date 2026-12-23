@@ -23,6 +23,10 @@ acc='''
 s=s[:j]+acc+s[j:]
 s=rep(s,"function esJefe(){return R.est==='ok'&&!R.ro;}","function esJefe(){return R.est==='ok'&&!R.ro&&!!window.OJO&&(OJO.rol==='jefe'||OJO.rol==='admin');}")
 s=rep(s,'por:yo,nota:nota','por:(window.OJO&&(OJO.nombre||OJO.correo))||yo,nota:nota')
+# recordatorios dentro del app, sin correo
+s=rep(s,"A.panel={tipo:'correo',ev:b2};pintarPanel();$('agPanel').scrollIntoView({block:'nearest'});$('agDicho').textContent='Clase marcada como dada.';","A.panel=null;pintarPanel();$('agDicho').textContent='Clase marcada como dada. A quien la dio le aparece el aviso de subirla al Drive.';if(window.OJO&&OJO.avisos)OJO.avisos();")
+s=rep(s,'<label class="campo"><span>Correo de quien da la clase</span>','<label class="campo" hidden><span>Correo de quien da la clase</span>')
+s=rep(s,'</header>','</header>\n<div class="avisos" id="avisos" hidden aria-live="polite"></div>')
 k=s.rindex('<script>')
 s=s[:k]+capa+s[k:]
 open('index.html','w',encoding='utf-8').write(s)
