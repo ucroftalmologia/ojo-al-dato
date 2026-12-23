@@ -651,7 +651,7 @@ function pintarAvisos(){var caja=g('avisos');if(!caja||!OJO.nombre)return;var yo
   Promise.all([sb.from('agenda').select('id,date,hora,tit,quien,est,tipo').gte('date',isoLocal(desde)).lte('date',isoLocal(hasta)).order('date'),sb.from('config').select('data').eq('id','config').limit(1)]).then(function(r){
     if(r[0].error)return;var drive=(r[1].data&&r[1].data[0]&&r[1].data[0].data&&/^https:\/\//.test(r[1].data[0].data.drive||''))?r[1].data[0].data.drive:'',h='',iso=isoLocal(h0),sube='';
     r[0].data.forEach(function(e){if(e.est==='pend'||sinTildes(e.quien).indexOf(yoN)<0)return;var p=String(e.date).split('-'),f=new Date(+p[0],+p[1]-1,+p[2]),dias=Math.round((f-h0)/864e5),cuando=DS[f.getDay()]+' '+f.getDate()+' de '+MS[f.getMonth()]+(e.hora?', '+e.hora:''),tit=escAv(e.tit||'Clase');
-      var toca=e.est==='dada'||dias<0||(dias===0&&hoy.getHours()>=12);
+      var toca=e.est==='dada'||dias<0||(dias===0&&hoy.getHours()>=Math.max(12,(parseInt(e.hora,10)||0)+1));
       if(toca){if(subida(e.id))return;sube+='<div class="aviso hoy"><div class="txt"><b>Suba su clase al Drive</b>'+tit+' <span>· '+(dias===0?'la dio hoy':'la dio el '+cuando)+'</span></div><div class="hacer">'+(drive?'<a class="btn sec chico" href="'+escAv(drive)+'" target="_blank" rel="noopener">Abrir el Drive</a>':'')+'<button type="button" class="btn chico" data-subida="'+escAv(e.id)+'">Ya la subí</button></div></div>';}
       else h+='<div class="aviso'+(dias<=1?' hoy':'')+'"><div class="txt"><b>'+(dias===0?'Hoy da una clase':dias===1?'Mañana da una clase':'Da una clase en '+dias+' días')+'</b>'+tit+' <span>· '+cuando+'</span></div></div>';});
     h=sube+h;caja.innerHTML=h;caja.hidden=!h;},function(){});}
