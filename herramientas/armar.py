@@ -11,7 +11,7 @@ s=re.sub(r'<meta name="claude:search"[^>]*>','<meta name="description" content="
 s=rep(s,'  <div class="ejemplo" id="ejemplo" data-vista="pago">','  <p class="sesion" id="sesion" hidden><b id="sesNombre"></b><span id="sesRol"></span><button type="button" class="enlace" id="sesClave">Cambiar contraseña</button><button type="button" class="enlace" id="sesSalir">Salir</button><span id="sesDicho" role="status"></span></p>\n  <div class="ejemplo" id="ejemplo" data-vista="pago">')
 # la jefatura ahora se define por rol en Accesos
 s=rep(s,'<label class="campo"><span>Jefe y cojefe de residentes, uno por línea</span>','<label class="campo" hidden><span>Jefe y cojefe de residentes, uno por línea</span>')
-s=rep(s,'<summary>Listas: residentes, retinólogos, jefatura, cumpleaños y Drive</summary>','<summary>Listas: residentes, retinólogos, cumpleaños, Zoom y Drive</summary>')
+s=rep(s,'<summary>Listas: residentes, retinólogos, jefatura, cumpleaños y Drive</summary>','<summary>Listas: residentes, médicos, cumpleaños, Zoom y Drive</summary>')
 i=s.index('<details class="hoja plegable"');j=s.index('</details>',i)+len('</details>')
 acc='''
   <details class="hoja plegable" id="accesos" style="margin-top:12px"><summary>Accesos: quién puede entrar</summary>
@@ -30,8 +30,9 @@ s=rep(s,'</header>','</header>\n<div class="avisos" id="avisos" hidden aria-live
 # cargar el mes: solo jefatura y administración
 s=rep(s,'  <div class="hoja" style="margin-top:12px"><div class="mesnav" style="border-bottom:0"><h3 style="text-align:left;font-size:18px">Cambios de guardia registrados</h3>','''  <details class="hoja plegable" id="cargarMes" style="margin-top:12px"><summary>Cargar el mes</summary>
     <div class="listas">
-      <p style="margin:0 0 12px;color:var(--tenue);font-size:15px">Copie el rol de Excel, Google Sheets, Word o WhatsApp y péguelo aquí. Antes de guardar verá cómo quedó.</p>
-      <div class="dos"><label class="campo"><span>Mes</span><select id="cmMes"></select></label><label class="campo"><span>Rol de</span><select id="cmHosp"><option value="HM">Hospital México</option><option value="HSRA">San Rafael de Alajuela</option><option value="HSJD">San Juan de Dios</option><option value="RET">Retina</option></select></label></div>
+      <p style="margin:0 0 12px;color:var(--tenue);font-size:15px">Suba el PDF de disponibilidad de Retina o de disponibilidad médica tal como lo mandan, o pegue el rol copiado de Excel, Word o WhatsApp. Antes de guardar verá cómo quedó.</p>
+      <div class="acciones" style="margin:0 0 16px"><button class="btn sec" type="button" id="cmPdfBtn">Subir el PDF</button><input type="file" id="cmPdf" accept="application/pdf,.pdf" hidden></div>
+      <div class="dos"><label class="campo"><span>Mes</span><select id="cmMes"></select></label><label class="campo"><span>Rol de</span><select id="cmHosp"><option value="HM">Hospital México</option><option value="HSRA">San Rafael de Alajuela</option><option value="HSJD">San Juan de Dios</option><option value="RET">Retina</option><option value="MED">Dispo. médica H. México</option></select></label></div>
       <label class="campo"><span>Rol copiado</span><textarea id="cmTxt" spellcheck="false" placeholder="1 Pablo Cortés&#10;2 Naomi Muschler&#10;3 Diana Campos"></textarea></label>
       <p style="margin:6px 0 0;font-size:14px;color:var(--tenue)">Sirve una lista por día, un calendario, o cada persona con sus días (Pablo: 4, 8, 12). Si la tabla trae una columna por hospital, incluya los encabezados y se cargan todos juntos.</p>
       <div class="acciones"><button class="btn" type="button" id="cmRevisar">Revisar</button><span class="dicho" id="cmDicho" role="status"></span></div>
@@ -39,11 +40,23 @@ s=rep(s,'  <div class="hoja" style="margin-top:12px"><div class="mesnav" style="
     </div>
   </details>
 '''+'  <div class="hoja" style="margin-top:12px"><div class="mesnav" style="border-bottom:0"><h3 style="text-align:left;font-size:18px">Cambios de guardia registrados</h3>')
+# registrar un cambio de guardia: cualquiera de la lista
+s=rep(s,'<div class="cambios" id="cambios"></div>','''<div id="cgCaja"><button class="btn" type="button" id="cgAbrir">Registrar un cambio</button>
+    <div id="cgForm" hidden>
+      <label class="campo"><span>Quién cede la guardia</span><select id="cgDe"></select></label>
+      <label class="campo"><span>Cuál guardia</span><select id="cgCual"></select></label>
+      <label class="campo"><span>Quién la cubre</span><select id="cgA"></select></label>
+      <label class="campo"><span>A cambio de</span><select id="cgOtra"></select></label>
+      <label class="campo"><span>Nota (opcional)</span><input id="cgNota" type="text" maxlength="200"></label>
+      <p id="cgRes" aria-live="polite"></p>
+      <div class="acciones" style="margin:0"><button class="btn" type="button" id="cgOk">Guardar el cambio</button><button class="btn sec" type="button" id="cgCancelar">Cancelar</button></div>
+    </div>
+    <p class="dicho" id="cgDicho" role="status" style="margin:8px 0 0"></p></div><div class="cambios" id="cambios"></div>''')
 capa+=open('herramientas/cargar.html',encoding='utf-8').read()
 k=s.rindex('<script>')
 s=s[:k]+capa+s[k:]
 # cargar.html usa funciones internas del app: se le prestan al final del bloque principal
 z=s.rindex('</script>');z=s[:z].rstrip().rindex('})();')
-s=s[:z]+"window.R=R;window.RH=RH;window.nom=nom;window.corto=corto;window.fechaDia=fechaDia;window.rhNom=rhNom;window.suscribirMes=suscribirMes;window.pintarRol=pintarRol;window.pintarEditor=pintarEditor;\n"+s[z:]
+s=s[:z]+"window.R=R;window.lector=lector;window.RH=RH;window.nom=nom;window.corto=corto;window.fechaDia=fechaDia;window.rhNom=rhNom;window.suscribirMes=suscribirMes;window.pintarRol=pintarRol;window.pintarEditor=pintarEditor;\n"+s[z:]
 open('index.html','w',encoding='utf-8').write(s)
 print(len(s))
