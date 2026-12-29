@@ -26,7 +26,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <style>
 .marco{max-width:860px;margin:0 auto;padding:0 16px 64px}
 .cab{padding:20px 0 8px;display:flex;flex-direction:column;gap:4px}
-body[data-v="rol"] [data-vista]:not([data-vista="rol"]),body[data-v="agenda"] [data-vista]:not([data-vista="agenda"]),body[data-v="pago"] [data-vista]:not([data-vista="pago"]),body[data-v="red"] [data-vista]:not([data-vista="red"]){display:none!important}
+body[data-v="rol"] [data-vista]:not([data-vista="rol"]),body[data-v="agenda"] [data-vista]:not([data-vista="agenda"]),body[data-v="pago"] [data-vista]:not([data-vista="pago"]),body[data-v="red"] [data-vista]:not([data-vista="red"]),body[data-v="antib"] [data-vista]:not([data-vista="antib"]),body:not([data-v="antib"]) [data-vista="antib"]{display:none!important}
 .cab .sobre{font:600 12px/1 var(--f-num);letter-spacing:.14em;text-transform:uppercase;color:var(--tenue)}
 .cab h1{font-size:clamp(28px,6.6vw,44px);line-height:1;font-weight:800;font-stretch:72%;letter-spacing:-.01em}
 .cab p{margin:6px 0 0;max-width:60ch;color:var(--tenue)}
@@ -57,7 +57,7 @@ section>h2 small{font:500 12px/1 var(--f-num);color:var(--tenue);letter-spacing:
   <div class="ejemplo" id="ejemplo" data-vista="pago"><span><b>Datos de ejemplo en Mi pago.</b> El cálculo de pago que ve abajo es un caso inventado para mostrar cómo funciona.</span><button class="btn" id="btnEmpezar" type="button">Borrar el ejemplo y empezar</button></div>
 </header>
 <nav class="nav" aria-label="Secciones">
-  <a href="#agenda" data-tab="agenda">Agenda</a><a href="#rol" data-tab="rol">Guardias</a><a href="#red" data-tab="red">Referir</a><a href="#pago" data-tab="pago">Mi pago</a>
+  <a href="#agenda" data-tab="agenda">Agenda</a><a href="#rol" data-tab="rol">Guardias</a><a href="#red" data-tab="red">Referir</a><a href="#pago" data-tab="pago">Mi pago</a><a href="#antib" data-tab="antib" hidden>Antibióticos</a>
 </nav>
 <div class="subnav" data-vista="pago" role="group" aria-label="Partes de Mi pago"><button type="button" data-ir="resultado">Resultado</button><button type="button" data-ir="guardias">Mis guardias</button><button type="button" data-ir="boletas">Mis boletas</button><button type="button" data-ir="tarifas">Tarifas y reglas</button></div>
 
@@ -265,6 +265,7 @@ textarea.copia{width:100%;min-height:120px;margin-top:10px;padding:10px;border:1
   </div>
   <p class="pie">Tomado del diagrama de Direcciones de Redes Integradas de Prestación de Servicios de Salud de la CCSS (julio de 2019). Es la red general de la CCSS, no una red propia de Oftalmología: si su servicio tiene una regla distinta para algún caso, prevalece esa.</p>
 </section>
+<!--ANTIB-->
 <section id="resultado" data-vista="pago">
   <h2>¿Me pagaron bien? <small id="hoyTxt"></small></h2>
   <div class="hoja veredicto"><h3 id="vTit"></h3><dl class="cifras" id="vCif"></dl></div>
@@ -570,7 +571,7 @@ function cambio(){guardar();pintar();}
 function nuevoPago(date,amt,fer){var dup=S.pays.some(function(p){return p.date===date&&Math.abs(p.amt-amt)<0.5;});if(dup)return false;S.pays.push({id:'p'+Date.now()+Math.random().toString(36).slice(2,6),date:date,amt:amt,ym:mas(date.slice(0,7),-2),fer:fer||0});return true;}
 
 $('btnEmpezar').onclick=function(){S=base();cambio();$('guardias').scrollIntoView();};
-function vista(){var h=(location.hash||'').slice(1),v={rol:1,agenda:1,pago:1,red:1}[h]?h:'agenda';document.body.setAttribute('data-v',v);Array.prototype.forEach.call(document.querySelectorAll('.nav a'),function(a){if(a.getAttribute('data-tab')===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+function vista(){var h=(location.hash||'').slice(1),v={rol:1,agenda:1,pago:1,red:1,antib:window.OJO_AB?1:0}[h]?h:'agenda';document.body.setAttribute('data-v',v);Array.prototype.forEach.call(document.querySelectorAll('.nav a'),function(a){if(a.getAttribute('data-tab')===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
 window.addEventListener('hashchange',function(){vista();window.scrollTo(0,0);});vista();
 var RED_N={HM:'Hospital México',HSJD:'Hospital San Juan de Dios',HCG:'Hospital Calderón Guardia'},RED_C={HM:'H. México',HSJD:'San Juan de Dios',HCG:'Calderón Guardia'};
 var MP='Hosp. Max Peralta (Cartago)',TF='Hosp. Tony Facio (Limón)',EP='Hosp. Escalante Pradilla (Pérez Zeledón)',SV='Hosp. San Vicente de Paúl (Heredia)',AL='Hosp. San Rafael de Alajuela',LI='Hosp. Enrique Baltodano (Liberia)',PU='Hosp. Monseñor Sanabria (Puntarenas)',SC='Hosp. San Carlos';

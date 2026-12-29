@@ -53,6 +53,10 @@ s=rep(s,'<div class="cambios" id="cambios"></div>','''<div id="cgCaja"><button c
     </div>
     <p class="dicho" id="cgDicho" role="status" style="margin:8px 0 0"></p></div><div class="cambios" id="cambios"></div>''')
 capa+=open('herramientas/cargar.html',encoding='utf-8').read()
+# antibióticos: la sección va con las demás y su código después de la capa de acceso
+ab,abjs=open('herramientas/antib.html',encoding='utf-8').read().split('<!--CORTE-->')
+s=rep(s,'<!--ANTIB-->\n',ab)
+capa+=abjs
 k=s.rindex('<script>')
 s=s[:k]+capa+s[k:]
 # cargar.html usa funciones internas del app: se le prestan al final del bloque principal
