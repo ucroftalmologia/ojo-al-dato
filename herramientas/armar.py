@@ -8,7 +8,7 @@ logo=re.search(r'<svg class="logo".*?</svg>',base,re.S).group(0).replace(' class
 capa=capa.replace('__LOGO__',logo)
 s=base
 s=re.sub(r'<meta name="claude:search"[^>]*>','<meta name="description" content="Agenda de clases, rol de guardias y herramientas de los residentes de Oftalmología.">\n<meta name="robots" content="noindex">\n<meta property="og:title" content="Ojo al dato - Residentes Oftalmología">\n<meta property="og:description" content="Agenda de clases, rol de guardias y herramientas de los residentes de Oftalmología.">\n<meta property="og:type" content="website">\n<meta property="og:image" content="https://ucroftalmologia.github.io/ojo-al-dato/vista.png">\n<meta name="twitter:card" content="summary_large_image">\n<link rel="icon" type="image/svg+xml" href="icono.svg">\n<link rel="apple-touch-icon" href="icono.png">\n<meta name="theme-color" content="#f5f5f7">',s,count=1)
-s=rep(s,'  <div class="ejemplo" id="ejemplo" data-vista="pago">','  <p class="sesion" id="sesion" hidden><b id="sesNombre"></b><span id="sesRol"></span><button type="button" class="enlace" id="sesClave">Cambiar contraseña</button><button type="button" class="enlace" id="sesSalir">Salir</button><span id="sesDicho" role="status"></span></p>\n  <div class="ejemplo" id="ejemplo" data-vista="pago">')
+s=rep(s,'  <div class="ejemplo" id="ejemplo" data-vista="pago">','  <p class="sesion" id="sesion" hidden><b id="sesNombre"></b><span id="sesRol"></span><button type="button" class="enlace" id="sesFoto" hidden>Mi foto</button><button type="button" class="enlace" id="sesClave">Cambiar contraseña</button><button type="button" class="enlace" id="sesSalir">Salir</button><span id="sesDicho" role="status"></span></p>\n  <div class="ejemplo" id="ejemplo" data-vista="pago">')
 # la jefatura ahora se define por rol en Accesos
 s=rep(s,'<label class="campo"><span>Jefe y cojefe de residentes, uno por línea</span>','<label class="campo" hidden><span>Jefe y cojefe de residentes, uno por línea</span>')
 s=rep(s,'<summary>Listas: residentes, retinólogos, jefatura, cumpleaños y Drive</summary>','<summary>Listas: residentes, médicos, cumpleaños, Zoom y Drive</summary>')
@@ -16,7 +16,7 @@ i=s.index('<details class="hoja plegable"');j=s.index('</details>',i)+len('</det
 acc='''
   <details class="hoja plegable" id="accesos" style="margin-top:12px"><summary>Accesos: quién puede entrar</summary>
     <div class="listas">
-      <label class="campo"><span>Una persona por línea: correo, nombre, rol</span><textarea id="accTxt" style="min-height:220px" spellcheck="false" autocapitalize="off"></textarea><p style="margin:2px 0 0;font-size:13px;color:var(--tenue)">El rol puede ser residente, jefe o admin; si no lo escribe, queda como residente. Jefe sirve para jefe y cojefe: pueden marcar si una clase se dio y cambiar las listas. Admin además decide quién entra. Quien se borre de aquí deja de tener acceso.</p></label>
+      <label class="campo"><span>Una persona por línea: correo, nombre, rol</span><textarea id="accTxt" style="min-height:220px" spellcheck="false" autocapitalize="off"></textarea><p style="margin:2px 0 0;font-size:13px;color:var(--tenue)">El rol puede ser residente, asistente, jefe o admin; si no lo escribe, queda como residente. Asistente ve las guardias (sin poder cambiarlas), adónde referir, la guía de medicamentos y los congresos y charlas. Jefe sirve para jefe y cojefe: pueden marcar si una clase se dio y cambiar las listas. Admin además decide quién entra. Quien se borre de aquí deja de tener acceso.</p></label>
       <div class="acciones"><button class="btn" id="accGuardar" type="button">Guardar accesos</button><span class="dicho" id="accDicho" role="status"></span></div>
     </div>
   </details>'''
@@ -28,7 +28,7 @@ s=rep(s,"A.panel={tipo:'correo',ev:b2};pintarPanel();$('agPanel').scrollIntoView
 s=rep(s,'<label class="campo"><span>Correo de quien da la clase</span>','<label class="campo" hidden><span>Correo de quien da la clase</span>')
 s=rep(s,'</header>','</header>\n<div class="avisos" id="avisos" hidden aria-live="polite"></div>')
 # cargar el mes: solo jefatura y administración
-s=rep(s,'  <div class="hoja" style="margin-top:12px"><div class="mesnav" style="border-bottom:0"><h3 style="text-align:left;font-size:18px">Cambios de guardia registrados</h3>','''  <details class="hoja plegable" id="cargarMes" style="margin-top:12px"><summary>Cargar el mes</summary>
+s=rep(s,'  <div class="hoja" id="cajaCambios" style="margin-top:12px"><div class="mesnav" style="border-bottom:0"><h3 style="text-align:left;font-size:18px">Cambios de guardia registrados</h3>','''  <details class="hoja plegable" id="cargarMes" style="margin-top:12px"><summary>Cargar el mes</summary>
     <div class="listas">
       <p style="margin:0 0 12px;color:var(--tenue);font-size:15px">Suba tal como lo mandan el PDF de disponibilidad de Retina, el de disponibilidad médica o el rol general de Cirugía del Hospital México, o pegue el rol copiado de Excel, Word o WhatsApp. Antes de guardar verá cómo quedó.</p>
       <div class="acciones" style="margin:0 0 16px"><button class="btn sec" type="button" id="cmPdfBtn">Subir el PDF</button><input type="file" id="cmPdf" accept="application/pdf,.pdf" hidden></div>
@@ -39,7 +39,7 @@ s=rep(s,'  <div class="hoja" style="margin-top:12px"><div class="mesnav" style="
       <div id="cmVista"></div>
     </div>
   </details>
-'''+'  <div class="hoja" style="margin-top:12px"><div class="mesnav" style="border-bottom:0"><h3 style="text-align:left;font-size:18px">Cambios de guardia registrados</h3>')
+'''+'  <div class="hoja" id="cajaCambios" style="margin-top:12px"><div class="mesnav" style="border-bottom:0"><h3 style="text-align:left;font-size:18px">Cambios de guardia registrados</h3>')
 # registrar un cambio de guardia: cualquiera de la lista
 s=rep(s,'<div class="cambios" id="cambios"></div>','''<div id="cgCaja"><button class="btn" type="button" id="cgAbrir">Registrar un cambio</button>
     <div id="cgForm" hidden>
@@ -53,10 +53,12 @@ s=rep(s,'<div class="cambios" id="cambios"></div>','''<div id="cgCaja"><button c
     </div>
     <p class="dicho" id="cgDicho" role="status" style="margin:8px 0 0"></p></div><div class="cambios" id="cambios"></div>''')
 capa+=open('herramientas/cargar.html',encoding='utf-8').read()
-# antibióticos: la sección va con las demás y su código después de la capa de acceso
-ab,abjs=open('herramientas/antib.html',encoding='utf-8').read().split('<!--CORTE-->')
+# guía (emergencias, medicamentos y congresos): las secciones van con las demás y su código después de la capa de acceso
+ab,abjs=open('herramientas/guia.html',encoding='utf-8').read().split('<!--CORTE-->')
 s=rep(s,'<!--ANTIB-->\n',ab)
 capa+=abjs
+# fotos y avatares
+capa+=open('herramientas/caras.html',encoding='utf-8').read().replace('<!--CORTE-->','')
 k=s.rindex('<script>')
 s=s[:k]+capa+s[k:]
 # cargar.html usa funciones internas del app: se le prestan al final del bloque principal

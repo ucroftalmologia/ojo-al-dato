@@ -67,7 +67,7 @@ body:not([data-rol="admin"]) #accesos{display:none}
     </form>
     <div data-paso="fuera">
       <h2>Su correo no está en la lista</h2>
-      <p>Entró como <b id="fueraCorreo"></b>, pero ese correo no está anotado entre los residentes. Pida a la jefatura que lo agregue y vuelva a entrar.</p>
+      <p>Entró como <b id="fueraCorreo"></b>, pero ese correo no está anotado en la lista. Pida a la jefatura que lo agregue y vuelva a entrar.</p>
       <button class="btn sec" type="button" id="fueraSalir">Salir y usar otro correo</button>
     </div>
     <div data-paso="falla">
@@ -90,7 +90,7 @@ var soltar,dbLista=new Promise(function(r){soltar=r;});
 window.claude={use:function(n){if(n==='db')return dbLista;if(n==='user')return dbLista.then(function(){return {can:function(){return Promise.resolve(true);}};});return Promise.resolve(null);}};
 if(!window.supabase||!window.supabase.createClient){ver('falla');g('fallaOtra').onclick=function(){location.reload();};return;}
 var sb=window.supabase.createClient(DIR,LLAVE);window.OJO.sb=sb;
-var COLS={turnos:['ym','date','h','n'],cambios:['ym','date','h','de','a','por','nota','at'],agenda:['ym','date','hora','fin','tit','tipo','lugar','quien','cat','grupo','correo','est','de']};
+var COLS={turnos:['ym','date','h','n'],cambios:['ym','date','h','de','a','por','nota','at'],agenda:['ym','date','hora','fin','tit','tipo','lugar','quien','cat','grupo','correo','est','de','hasta','enlace']};
 function limpiar(t,o){var r={};COLS[t].forEach(function(k){if(o[k]!==undefined&&o[k]!==null)r[k]=o[k];});return r;}
 function datos(t,row){if(t==='config')return row.data||{};var r={};COLS[t].forEach(function(k){if(row[k]!==undefined&&row[k]!==null)r[k]=row[k];});return r;}
 function fotoDoc(t,row){return {id:row?row.id:null,exists:!!row,data:function(){return row?datos(t,row):undefined;},metadata:{fromCache:false}};}
@@ -141,7 +141,7 @@ function entrar(sesion){
     if(!p){dentro=false;g('fueraCorreo').textContent=sesion.user.email||'';ver('fuera');return;}
     OJO.rol=p.rol;OJO.nombre=p.nombre||'';OJO.correo=p.correo;document.body.setAttribute('data-rol',p.rol);
     try{yo=OJO.nombre||OJO.correo;}catch(e){}
-    var s=g('sesion');if(s){g('sesNombre').textContent=OJO.nombre||OJO.correo;g('sesRol').textContent=p.rol==='admin'?'Administración':p.rol==='jefe'?'Jefatura':'';s.hidden=false;}
+    var s=g('sesion');if(s){g('sesNombre').textContent=OJO.nombre||OJO.correo;g('sesRol').textContent=p.rol==='admin'?'Administración':p.rol==='jefe'?'Jefatura':p.rol==='asistente'?'Asistente':'';s.hidden=false;}
     capa.classList.remove('ver');soltar(db);
     if(p.rol==='admin')cargarAccesos();
     pintarAvisos();
@@ -168,7 +168,7 @@ g('fallaOtra').onclick=function(){location.reload();};
 document.addEventListener('click',function(e){var id=e.target&&e.target.id;if(id==='sesSalir')sb.auth.signOut();else if(id==='sesClave')ver('nueva');else if(id==='nCancelar'){if(dentro){capa.classList.remove('ver');decir('');}else{recuperando=false;sb.auth.signOut();ver('login');}}});
 
 /* Accesos: quién puede entrar y con qué rol. Solo administración. */
-var ROLES={residente:1,jefe:1,admin:1};
+var ROLES={residente:1,jefe:1,admin:1,asistente:1};
 function cargarAccesos(){var t=g('accTxt');if(!t)return;sb.from('personas').select('correo,nombre,rol').order('rol').order('nombre').then(function(res){if(res.error)return;OJO.personas=res.data;if(document.activeElement!==t)t.value=res.data.map(function(p){return p.correo+', '+p.nombre+(p.rol!=='residente'?', '+p.rol:'');}).join('\n');});}
 document.addEventListener('click',function(e){if(!e.target||e.target.id!=='accGuardar')return;var d=g('accDicho'),filas=[],visto={},malas=[];
   g('accTxt').value.split('\n').forEach(function(l){l=l.trim();if(!l)return;var a=l.split(',').map(function(x){return x.trim();}),c=(a[0]||'').toLowerCase(),rol=(a[2]||'residente').toLowerCase();if(rol==='jefatura'||rol==='cojefe')rol='jefe';if(rol==='administrador'||rol==='administración'||rol==='administracion')rol='admin';
@@ -186,11 +186,11 @@ function isoLocal(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)
 function escAv(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 var DS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],MS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'];
 function subida(id){try{return localStorage.getItem('ojo-subida-'+id)==='1';}catch(e){return false;}}
-function pintarAvisos(){var caja=g('avisos');if(!caja||!OJO.nombre)return;var yoN=sinTildes(OJO.nombre);if(!yoN)return;
+function pintarAvisos(){var caja=g('avisos');if(!caja||!OJO.nombre||OJO.rol==='asistente')return;var yoN=sinTildes(OJO.nombre);if(!yoN)return;
   var hoy=new Date(),h0=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()),desde=new Date(h0),hasta=new Date(h0);desde.setDate(desde.getDate()-7);hasta.setDate(hasta.getDate()+7);
   Promise.all([sb.from('agenda').select('id,date,hora,tit,quien,est,tipo').gte('date',isoLocal(desde)).lte('date',isoLocal(hasta)).order('date'),sb.from('config').select('data').eq('id','config').limit(1)]).then(function(r){
     if(r[0].error)return;var drive=(r[1].data&&r[1].data[0]&&r[1].data[0].data&&/^https:\/\//.test(r[1].data[0].data.drive||''))?r[1].data[0].data.drive:'',h='',iso=isoLocal(h0),sube='';
-    r[0].data.forEach(function(e){if(e.est==='pend'||sinTildes(e.quien).indexOf(yoN)<0)return;var p=String(e.date).split('-'),f=new Date(+p[0],+p[1]-1,+p[2]),dias=Math.round((f-h0)/864e5),cuando=DS[f.getDay()]+' '+f.getDate()+' de '+MS[f.getMonth()]+(e.hora?', '+e.hora:''),tit=escAv(e.tit||'Clase');
+    r[0].data.forEach(function(e){if(e.est==='pend'||e.tipo==='Congreso'||e.tipo==='Charla'||sinTildes(e.quien).indexOf(yoN)<0)return;var p=String(e.date).split('-'),f=new Date(+p[0],+p[1]-1,+p[2]),dias=Math.round((f-h0)/864e5),cuando=DS[f.getDay()]+' '+f.getDate()+' de '+MS[f.getMonth()]+(e.hora?', '+e.hora:''),tit=escAv(e.tit||'Clase');
       var toca=e.est==='dada'||dias<0||(dias===0&&hoy.getHours()>=Math.max(12,(parseInt(e.hora,10)||0)+1));
       if(toca){if(subida(e.id))return;sube+='<div class="aviso hoy"><div class="txt"><b>Suba su clase al Drive</b>'+tit+' <span>· '+(dias===0?'la dio hoy':'la dio el '+cuando)+'</span></div><div class="hacer">'+(drive?'<a class="btn sec chico" href="'+escAv(drive)+'" target="_blank" rel="noopener">Abrir el Drive</a>':'')+'<button type="button" class="btn chico" data-subida="'+escAv(e.id)+'">Ya la subí</button></div></div>';}
       else h+='<div class="aviso'+(dias<=1?' hoy':'')+'"><div class="txt"><b>'+(dias===0?'Hoy da una clase':dias===1?'Mañana da una clase':'Da una clase en '+dias+' días')+'</b>'+tit+' <span>· '+cuando+'</span></div></div>';});

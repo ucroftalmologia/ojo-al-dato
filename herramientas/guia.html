@@ -1,0 +1,283 @@
+<style>
+@media (max-width:640px){.nav.muchas{flex-wrap:wrap}body[data-rol="asistente"] .nav.muchas a{flex-basis:44%}.nav.muchas a{flex:1 1 30%;margin:2px;padding:9px 4px;font-size:14px}}
+body[data-rol="asistente"] .nav a[data-tab="agenda"],body[data-rol="asistente"] .nav a[data-tab="pago"],body[data-rol="asistente"] .nav a[data-tab="antib"],body[data-rol="asistente"] .subnav{display:none}
+body[data-rol="asistente"] #editor,body[data-rol="asistente"] #rolDia em,body[data-rol="asistente"] #cajaCambios{display:none!important}
+body[data-rol="asistente"] #rolDia button{pointer-events:none;border-color:transparent;background:color-mix(in srgb,var(--tinta) 4%,transparent)}
+body:not([data-rol="asistente"]) .nav a[data-tab="cong"]{display:none}
+.nav a[hidden]{display:none}
+.abfijo{display:flex;gap:10px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--acento) 24%,var(--hoja));font-weight:600;line-height:1.4}
+.abrev{padding:16px;margin:0 0 12px;display:grid;gap:10px;border-left:4px solid var(--aviso)}
+.abrev h3{font:700 18px/1.25 var(--f-tit);letter-spacing:-.02em}
+.abrev p{margin:0;font-size:15px;color:var(--tenue)}
+.abrev .dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.abbar{padding:14px 16px;display:grid;gap:12px;margin-bottom:12px}
+.abbar .seg{display:flex}
+.abbar .seg button{flex:1;padding:11px 12px;font-size:15px}
+.abbar input{width:100%;padding:12px 14px;border:1px solid var(--linea);border-radius:12px;background:var(--hoja);color:var(--tinta);font:400 17px/1.3 var(--f-txt)}
+.ablista{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));align-items:start}
+.abc{padding:18px 16px;display:grid;gap:12px;min-width:0}
+.abc header{display:grid;gap:4px}
+.abc h3{font:700 21px/1.2 var(--f-tit);letter-spacing:-.02em;overflow-wrap:anywhere}
+.abc .via{font-size:14px;font-weight:600;color:var(--lapicero)}
+.abc .pres{font-size:15px;color:var(--tenue)}
+.abc .pres b{color:var(--tinta);font-weight:600}
+.abc ol{margin:0;padding:0;list-style:none;counter-reset:p;display:grid;gap:10px}
+.abc li{counter-increment:p;display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:16.5px;line-height:1.4}
+.abc li::before{content:counter(p);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--lapicero) 12%,transparent);color:var(--lapicero);font:700 14px/1 var(--f-num)}
+.abc .av{margin:0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--acento) 24%,var(--hoja));font-size:15.5px;font-weight:600;line-height:1.4}
+.abc .av.grave{background:color-mix(in srgb,var(--mal) 12%,var(--hoja));color:var(--mal);font-weight:700}
+.abres{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:flex-end;border-top:1px solid var(--linea);padding-top:12px}
+.abres span{display:block;font-size:14px;color:var(--tenue)}
+.abres b{display:block;font:700 18px/1.25 var(--f-num);font-variant-numeric:tabular-nums}
+.abres .dosis b{font-size:38px;line-height:1.05;letter-spacing:-.03em;white-space:nowrap}
+.abc .cam{margin:0;font-size:14.5px;font-weight:600;color:var(--aviso)}
+.abed{display:grid;gap:10px;border-top:1px solid var(--linea);padding-top:12px}
+.abed textarea{width:100%;min-height:110px;padding:10px 12px;border:1px solid var(--linea);border-radius:12px;background:var(--hoja);color:var(--tinta);font:400 16px/1.4 var(--f-txt)}
+.abhist{padding:4px 16px 16px;display:grid;gap:10px;font-size:14.5px}
+.abhist div{border-bottom:1px solid var(--linea);padding-bottom:10px;overflow-wrap:anywhere}
+.abhist small{display:block;color:var(--tenue);font-size:14px}
+.abnada{margin:0;padding:18px 16px;color:var(--tenue)}
+.abotra{border:0;background:none;color:var(--lapicero);font:600 15px/1.3 var(--f-txt);padding:6px 0;cursor:pointer;text-align:left}
+[data-vista="antib"] [hidden],[data-vista="medic"] [hidden],[data-vista="cong"] [hidden]{display:none!important}
+.abgr{margin:14px 2px 0;font:700 19px/1.2 var(--f-tit);letter-spacing:-.02em;grid-column:1/-1}
+.abgr:first-child{margin-top:0}
+.abc .lin{margin:0;padding:0;display:grid;gap:9px;counter-reset:none}
+.abc .lin li{display:block;font-size:16.5px;line-height:1.4;padding-left:14px;border-left:3px solid color-mix(in srgb,var(--lapicero) 35%,transparent)}
+.abc .lin li::before{content:none}
+.abc .fte{margin:0;font-size:14px;line-height:1.45;color:var(--tenue)}
+.abc .fte a{color:var(--lapicero)}
+.mdl{display:grid}
+.md{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:14px 16px;border-top:1px solid var(--linea);align-items:start}
+.md:first-child{border-top:0}
+.md h3{font:700 18px/1.25 var(--f-tit);letter-spacing:-.02em;overflow-wrap:anywhere}
+.md .pr{text-align:right;font:700 16px/1.25 var(--f-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.md .pr small{display:block;font:400 14px/1.35 var(--f-txt);color:var(--tenue);white-space:normal;max-width:15ch;margin-left:auto}
+.md .pa{border:0;background:none;padding:0;text-align:left;color:var(--lapicero);font:600 15.5px/1.35 var(--f-txt);cursor:pointer;grid-column:1}
+.md .pa:hover{text-decoration:underline}
+.md .fm,.md .pz{font-size:14.5px;color:var(--tenue);line-height:1.4;grid-column:1}
+.md .cf{font-size:14.5px;font-weight:600;color:var(--aviso);grid-column:1/-1}
+.md .ed{grid-column:1/-1}
+.md .abed{grid-column:1/-1}
+.abed .dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.abed .chk{display:flex;gap:8px;align-items:center;font-size:15.5px}
+.abed .chk input{width:20px;height:20px}
+.cgl{display:grid}
+.cg{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;padding:16px;border-top:1px solid var(--linea)}
+.cg:first-child{border-top:0}
+.cg .f{text-align:center;border-radius:12px;background:color-mix(in srgb,var(--lapicero) 10%,transparent);padding:8px 4px;align-self:start}
+.cg .f b{display:block;font:700 22px/1.1 var(--f-num);color:var(--lapicero)}
+.cg .f span{font-size:14px;color:var(--tenue)}
+.cg h3{font:700 18px/1.25 var(--f-tit);letter-spacing:-.02em;overflow-wrap:anywhere}
+.cg p{margin:4px 0 0;font-size:15px;line-height:1.4;color:var(--tenue)}
+.cg a{color:var(--lapicero);font-weight:600}
+.cg.ya{opacity:.62}
+body.sinred .nav a:not([data-tab="antib"]):not([data-tab="medic"]),body.sinred .avisos,body.sinred .sesion,body.sinred .cab>p{display:none!important}
+.absinred{margin-top:18px;padding-top:16px;border-top:1px solid var(--linea)}
+</style>
+<section id="antib" data-vista="antib">
+  <h2>Emergencias</h2>
+  <p class="ayuda">Preparación de intravítreos y tópicos, y esquemas de tratamiento. Material de consulta para la guardia.</p>
+  <div class="hoja aviso" data-copia hidden></div>
+  <div class="hoja abbar">
+    <div class="seg" id="abTabs" role="group" aria-label="Parte de Emergencias"><button type="button" data-via="intravitreo">Intravítreos</button><button type="button" data-via="topico">Tópicos</button><button type="button" data-via="esquema">Esquemas</button></div>
+    <label class="campo"><span id="abQt">Buscar por fármaco</span><input type="search" id="abQ" autocomplete="off"></label>
+    <button type="button" class="abotra" id="abOtra" hidden></button>
+  </div>
+  <div class="abfijo" id="abFijo"></div>
+  <div class="hoja abrev" id="abRev" hidden></div>
+  <div class="ablista" id="abLista"></div>
+  <div id="abNuevo" style="margin-top:12px" hidden></div>
+  <p class="pie" id="abPie"></p>
+  <p class="pie" id="abQuien" style="font-weight:600"></p>
+  <details class="hoja plegable" data-hist style="margin-top:12px" hidden><summary>Historial de cambios</summary><div class="abhist"></div></details>
+</section>
+<section id="medic" data-vista="medic">
+  <h2>Medicamentos</h2>
+  <p class="ayuda">Productos oftálmicos de venta privada en Costa Rica. Busque por marca o por componente. Toque un componente para ver las otras marcas que lo tienen.</p>
+  <div class="hoja aviso" data-copia hidden></div>
+  <div class="hoja abrev" id="mdRev" hidden></div>
+  <div class="hoja">
+    <div class="abbar" style="margin:0;padding-bottom:4px"><label class="campo"><span>Marca o componente</span><input type="search" id="mdQ" placeholder="Por ejemplo: Combigan o timolol" autocomplete="off"></label></div>
+    <div class="filtro" id="mdFiltro" role="group" aria-label="Filtrar por familia"></div>
+    <p class="redcuenta" id="mdCuenta" role="status"></p>
+    <div class="mdl" id="mdLista"></div>
+  </div>
+  <div id="mdNuevo" style="margin-top:12px" hidden></div>
+  <p class="pie" id="mdPie"></p>
+</section>
+<section id="cong" data-vista="cong">
+  <h2>Congresos y charlas</h2>
+  <p class="ayuda" id="cgAyuda">Lo que hay agendado de aquí en adelante.</p>
+  <div class="hoja cgl" id="cgLista"></div>
+  <div class="acciones" id="cgAcc" hidden><button type="button" class="btn" id="cgNuevoEv">Agregar congreso o charla</button><a class="btn sec" href="#agenda" style="text-decoration:none">Volver a la agenda</a></div>
+</section>
+<!--CORTE-->
+<script>
+(function(){
+var CL='ojo-guia-v2',S={via:'intravitreo',q:'',pre:[],esq:[],med:[],cong:[],rev:{},hist:[],edita:'',sin:false,cop:'',mq:'',mf:''},sb=null;
+function g(id){return document.getElementById(id);}
+function todos(q){return Array.prototype.slice.call(document.querySelectorAll(q));}
+function e(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+/* la cifra y su unidad nunca se parten en dos líneas */
+function u(t){return e(t).replace(/(\d) (?=ml|mg|µg|g\b|%|veces|d[ií]as|semanas|horas)/g,'$1\u00a0');}
+function llano(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();}
+function dos(n){return ('0'+n).slice(-2);}
+var MS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','setiembre','octubre','noviembre','diciembre'];
+function dia(iso){var p=String(iso||'').slice(0,10).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:'';}
+function hoyIso(){var h=new Date();return h.getFullYear()+'-'+dos(h.getMonth()+1)+'-'+dos(h.getDate());}
+function momento(x){var d=new Date(x),h=d.getHours();return dos(d.getDate())+'/'+dos(d.getMonth()+1)+'/'+d.getFullYear()+', '+((h%12)||12)+':'+dos(d.getMinutes())+(h<12?' a. m.':' p. m.');}
+function rol(){return (window.OJO&&OJO.rol)||'';}
+function edito(){return !S.sin&&(rol()==='jefe'||rol()==='admin');}
+function admin(){return !S.sin&&rol()==='admin';}
+function pub(k){return !!(S.rev[k]&&S.rev[k].publicada);}
+var NOM={intravitreo:'Intravítreo',topico:'Tópico'},PES={intravitreo:'Intravítreos',topico:'Tópicos',esquema:'Esquemas'};
+function clave(){return S.via==='esquema'?'esquemas':'revision';}
+function guardada(){try{var x=JSON.parse(localStorage.getItem(CL)||'null');return x&&(x.pre.length||x.esq.length||x.med.length)?x:null;}catch(x){return null;}}
+function olvidar(){try{localStorage.removeItem(CL);localStorage.removeItem('ojo-antib-v1');}catch(x){}}
+function cambiada(k,x){var r=S.rev[k];return r&&r.publicada&&r.marcado&&new Date(x.actualizado)>new Date(r.marcado)?'<p class="cam">Cambió el '+momento(x.actualizado)+', después de la revisión. Falta revisarla de nuevo.</p>':'';}
+function campo(n,t,v,x){return '<label class="campo"><span>'+t+'</span><input name="'+n+'" value="'+e(v)+'"'+(x||'')+'></label>';}
+function area(n,t,v,alto){return '<label class="campo"><span>'+t+'</span><textarea name="'+n+'"'+(alto?' style="min-height:'+alto+'px"':'')+'>'+e(v)+'</textarea></label>';}
+function pie(borra){return '<div class="acciones" style="margin:0"><button class="btn" type="submit">Guardar</button><button class="btn sec" type="button" data-ab-no>Cancelar</button>'+(borra?'<button class="btn sec" type="button" data-ab-borra>Eliminar</button>':'')+'<span class="dicho" role="status"></span></div></form>';}
+function botonEd(id){return '<div class="acciones ed" style="margin:0"><button type="button" class="btn sec chico" data-ab-ed="'+e(id)+'">Editar</button></div>';}
+
+/* ---- Preparaciones ---- */
+function tarjeta(p){var h='<article class="hoja abc" data-id="'+e(p.id)+'"><header><span class="via">'+NOM[p.via]+'</span><h3>'+e(p.farmaco)+'</h3><span class="pres">Presentación del frasco: <b>'+u(p.presentacion)+'</b></span></header>'+cambiada('revision',p);
+  (p.avisos||[]).forEach(function(a){h+='<p class="av'+(/\bNO\b/.test(a)?' grave':'')+'">'+u(a)+'</p>';});
+  h+='<ol>'+(p.pasos||[]).map(function(x){return '<li><span>'+u(x)+'</span></li>';}).join('')+'</ol><div class="abres">';
+  if(p.via==='intravitreo')h+='<div class="dosis"><span>Dosis</span><b>'+u(p.dosis)+'</b></div>';
+  h+='<div><span>Concentración final</span><b>'+u(p.concentracion)+'</b></div></div>';
+  if(edito())h+=S.edita===p.id?'<form class="abed" data-f="pre" data-k="'+e(p.id)+'">'+campo('presentacion','Presentación del frasco',p.presentacion)+area('pasos','Pasos, uno por línea',(p.pasos||[]).join('\n'))+campo('concentracion','Concentración final',p.concentracion)+(p.via==='intravitreo'?campo('dosis','Dosis',p.dosis):'')+area('avisos','Advertencias, una por línea',(p.avisos||[]).join('\n'),80)+pie():botonEd(p.id);
+  return h+'</article>';}
+function revisarPre(p,d){var t=[d.presentacion].concat(d.pasos,[d.concentracion,d.dosis||'']).join(' '),pa=d.pasos.join(' '),anfo=/anfotericina/i.test(p.farmaco);
+  if(!d.presentacion||!d.pasos.length||!d.concentracion||(p.via==='intravitreo'&&!d.dosis))return 'Complete la presentación, los pasos, la concentración'+(p.via==='intravitreo'?' y la dosis.':'.');
+  if(/(^|[^a-z])cc([^a-z]|$)|mcg|mg\/dl/i.test(t))return 'Use ml, µg y mg/ml. No escriba cc, mcg ni mg/dl.';
+  if(/\d\.\d/.test(t))return 'Use coma decimal, no punto.';
+  if(/(^|[^0-9]),\d/.test(t))return 'Escriba el cero antes de la coma: 0,1.';
+  if(anfo&&/nacl|salin|fisiol/i.test(pa))return 'La anfotericina B no lleva NaCl: puede precipitar.';
+  if(anfo&&p.via==='intravitreo'&&/(^|[^0-9])0,9 ?ml/i.test(pa))return 'En la anfotericina intravítrea son 9,9 ml, no 0,9 ml.';
+  return '';}
+
+/* ---- Esquemas ---- */
+function linea(t){var i=t.indexOf(': ');return i>0&&i<70?'<b>'+u(t.slice(0,i))+':</b> '+u(t.slice(i+2)):u(t);}
+function fuente(t){var a=t.split('|'),n=a[0].trim(),l=(a[1]||'').trim();return /^https:\/\//.test(l)?'<a href="'+e(l)+'" target="_blank" rel="noopener">'+e(n)+'</a>':e(n);}
+function formEsq(x){return '<form class="abed" data-f="esq" data-k="'+e(x.id||'')+'">'+campo('titulo','Título',x.titulo)+campo('grupo','Grupo (enfermedad)',x.grupo)+area('tratamiento','Tratamiento, una línea por medicamento o paso',(x.tratamiento||[]).join('\n'),140)+area('alertas','Advertencias, una por línea',(x.alertas||[]).join('\n'),80)+area('fuentes','Fuentes, una por línea: nombre | enlace',(x.fuentes||[]).join('\n'),80)+pie(!!x.id);}
+function tarjetaEsq(x){return '<article class="hoja abc" data-id="'+e(x.id)+'"><header><span class="via">'+e(x.grupo)+'</span><h3>'+e(x.titulo)+'</h3></header>'+cambiada('esquemas',x)+(x.alertas||[]).map(function(a){return '<p class="av">'+u(a)+'</p>';}).join('')+'<ul class="lin" style="list-style:none">'+(x.tratamiento||[]).map(function(t){return '<li>'+linea(t)+'</li>';}).join('')+'</ul>'+((x.fuentes||[]).length?'<p class="fte">Fuentes: '+x.fuentes.map(fuente).join('; ')+'.</p>':'')+(edito()?(S.edita===x.id?formEsq(x):botonEd(x.id)):'')+'</article>';}
+
+function hayEn(via,q){if(via==='esquema')return S.esq.filter(function(x){return !q||llano(x.titulo+' '+x.grupo+' '+(x.tratamiento||[]).join(' ')).indexOf(q)>=0;});return S.pre.filter(function(p){return p.via===via&&(!q||llano(p.farmaco).indexOf(q)>=0);});}
+function disponible(via){return hayEn(via,'').length>0||admin();}
+function pintarEm(){var q=llano(S.q),b=g('abOtra'),es=S.via==='esquema',otras=[];
+  if(!disponible(S.via))['intravitreo','topico','esquema'].some(function(v){if(disponible(v)){S.via=v;return true;}});es=S.via==='esquema';
+  todos('#abTabs button').forEach(function(x){var v=x.getAttribute('data-via');x.setAttribute('aria-pressed',String(v===S.via));x.hidden=!disponible(v);if(q&&v!==S.via&&hayEn(v,q).length)otras.push(v);});
+  b.hidden=!otras.length;if(otras.length){b.textContent='También está en '+PES[otras[0]]+'. Ver';b.setAttribute('data-a',otras[0]);}
+  g('abQt').textContent=es?'Buscar por enfermedad o fármaco':'Buscar por fármaco';g('abQ').placeholder=es?'Por ejemplo: zóster o valaciclovir':'Por ejemplo: vancomicina';
+  g('abFijo').textContent=es?'Dosis para adultos. Confirme peso, función renal, embarazo y alergias antes de indicar.':'Confirme la presentación del frasco y pida que otra persona revise la dilución.';
+  g('abPie').textContent=es?'Los esquemas orientan; decide el asistente a cargo. Cada uno trae sus fuentes.':'Hoja de diluciones de ALACCSA, corregida. Dosis intravítreas cotejadas con Wills Eye Manual 8.ª ed. y BCSC.';
+  var r=S.rev[clave()]||{};g('abQuien').textContent=r.publicada?'Revisado por '+r.revisado_por+', '+dia(r.revisado_el)+'.':'Sin revisar todavía.';
+  var l=hayEn(S.via,q),h='',gr='';
+  if(es)l.forEach(function(x){if(x.grupo!==gr){gr=x.grupo;h+='<h3 class="abgr">'+e(gr)+'</h3>';}h+=tarjetaEsq(x);});else h=l.map(tarjeta).join('');
+  g('abLista').innerHTML=h||'<p class="hoja abnada">'+(q?'No hay resultados en '+PES[S.via]+'.':'Todavía no hay nada cargado.')+'</p>';
+  var n=g('abNuevo');n.hidden=!(es&&edito());n.innerHTML=S.edita==='+esq'?'<div class="hoja abc">'+formEsq({})+'</div>':'<button type="button" class="btn" data-ab-ed="+esq">Agregar esquema</button>';
+  pintarRev(g('abRev'),clave());}
+
+/* ---- Medicamentos ---- */
+function col(n){return '₡'+String(Math.round(n/100)*100).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+function fam(m){return m.familia.split(':')[0].trim();}
+function precio(m){if(!m.precio_min)return '<small>Sin precio publicado</small>';var a=col(m.precio_min),b=col(m.precio_max||m.precio_min);return (a===b?a:a+' a<br>'+b)+'<small>'+e(m.farmacias)+'</small>';}
+function formMed(m){return '<form class="abed" data-f="med" data-k="'+e(m.id||'')+'">'+campo('marca','Nombre comercial',m.marca)+campo('principios','Principios activos, separados por +',m.principios)+campo('familia','Familia',m.familia,' list="mdFam" placeholder="Glaucoma: betabloqueador"')+campo('presentacion','Presentación',m.presentacion,' placeholder="Gotas, 5 ml"')+'<div class="dos">'+campo('precio_min','Precio desde, en colones',m.precio_min||'',' inputmode="numeric"')+campo('precio_max','Precio hasta, en colones',m.precio_max||'',' inputmode="numeric"')+'</div>'+campo('farmacias','Farmacias donde se vio el precio',m.farmacias)+'<label class="chk"><input type="checkbox" name="confirmado"'+(m.confirmado?' checked':'')+'> Componentes confirmados con la caja</label>'+pie(!!m.id);}
+function filaMed(m){return '<div class="md" data-id="'+e(m.id)+'"><h3>'+e(m.marca)+'</h3><div class="pr" style="grid-row:1/4;grid-column:2">'+precio(m)+'</div>'+(m.principios?'<button type="button" class="pa" data-comp="'+e(m.principios)+'">'+u(m.principios)+'</button>':'')+'<div class="fm">'+e(m.familia)+' · '+u(m.presentacion)+'</div>'+(m.confirmado?'':'<div class="cf">'+(m.principios?'Componentes por confirmar con la caja.':'Falta anotar el componente.')+'</div>')+(edito()?(S.edita===m.id?formMed(m):botonEd(m.id)):'')+'</div>';}
+/* componente sin la concentración, para encontrar equivalentes */
+function comps(t){return llano(t).split('+').map(function(x){return x.replace(/\(.*?\)/g,'').replace(/[\d,.]+ ?%?/g,'').trim();}).filter(Boolean).sort();}
+function pintarMed(){var q=S.mq,ex=q.charAt(0)==='=',fs=[],cs=ex?comps(q.slice(1)):[],n=llano(q);
+  S.med.forEach(function(m){if(fs.indexOf(fam(m))<0)fs.push(fam(m));});fs.sort(function(a,b){return a.localeCompare(b,'es');});if(S.mf&&fs.indexOf(S.mf)<0)S.mf='';
+  g('mdFiltro').innerHTML='<button type="button" data-fam="" aria-pressed="'+(!S.mf)+'">Todas</button>'+fs.map(function(f){return '<button type="button" data-fam="'+e(f)+'" aria-pressed="'+(S.mf===f)+'">'+e(f)+'</button>';}).join('');
+  var l=S.med.filter(function(m){if(S.mf&&fam(m)!==S.mf)return false;if(ex)return comps(m.principios).join('+')===cs.join('+');return !n||n.split(' ').every(function(p){return llano(m.marca+' '+m.principios+' '+m.familia).indexOf(p)>=0;});}).sort(function(a,b){return a.marca.localeCompare(b.marca,'es');});
+  if(ex)l.sort(function(a,b){return (a.precio_min||1e9)-(b.precio_min||1e9);});
+  g('mdCuenta').innerHTML=ex?'Con '+e(q.slice(1).replace(/ ?[\d,.]+ ?%/g,'').toLowerCase())+': '+l.length+(l.length===1?' producto':' productos')+', del más barato al más caro. <button type="button" class="enlace" data-comp="">Ver todos</button>':l.length+(l.length===1?' producto':' productos');
+  g('mdLista').innerHTML=l.length?l.map(filaMed).join(''):'<p class="abnada">No está en la guía. Pruebe con otra forma de escribirlo.</p>';
+  var f='';S.med.forEach(function(m){if(m.precio_fecha&&m.precio_fecha>f)f=m.precio_fecha;});
+  g('mdPie').textContent='Precio estimado al público'+(f?', consultado hasta el '+dia(f):'')+', en las farmacias que se indican. Puede variar por sucursal y por fecha. Que un producto no salga aquí no quiere decir que no se venda.'+(pub('medicamentos')?' Revisado por '+S.rev.medicamentos.revisado_por+', '+dia(S.rev.medicamentos.revisado_el)+'.':'');
+  var x=g('mdNuevo');x.hidden=!edito();x.innerHTML=(S.edita==='+med'?'<div class="hoja abc">'+formMed({})+'</div>':'<button type="button" class="btn" data-ab-ed="+med">Agregar medicamento</button>')+'<datalist id="mdFam">'+S.med.map(function(m){return m.familia;}).filter(function(v,i,a){return a.indexOf(v)===i;}).map(function(v){return '<option value="'+e(v)+'">';}).join('')+'</datalist>';
+  pintarRev(g('mdRev'),'medicamentos');}
+
+/* ---- Congresos y charlas ---- */
+function filaCong(c,ya){var p=c.date.split('-'),fin=c.hasta&&c.hasta>c.date?c.hasta:'',q=fin.split('-');
+  var rango=fin?'Del '+(+p[2])+(p[1]!==q[1]?' de '+MS[p[1]-1]:'')+' al '+(+q[2])+' de '+MS[q[1]-1]+' de '+q[0]:(+p[2])+' de '+MS[p[1]-1]+' de '+p[0]+(c.hora?', '+c.hora+(c.fin?' a '+c.fin:''):'');
+  return '<div class="cg'+(ya?' ya':'')+'"><div class="f"><b>'+(+p[2])+'</b><span>'+MS[p[1]-1].slice(0,3)+'</span></div><div><h3>'+e(c.tit)+'</h3><p>'+e(c.tipo)+' · '+rango+'</p>'+(c.lugar||c.quien?'<p>'+[c.lugar,c.quien?'A cargo de '+c.quien:''].filter(Boolean).map(e).join(' · ')+'</p>':'')+(/^https:\/\//.test(c.enlace||'')?'<p><a href="'+e(c.enlace)+'" target="_blank" rel="noopener">Más información</a></p>':'')+(rol()!=='asistente'?'<div class="acciones" style="margin:8px 0 0"><button type="button" class="btn sec chico" data-cg="'+e(c.id)+'">Editar</button></div>':'')+'</div></div>';}
+function pintarCong(){var h=hoyIso(),l=S.cong.slice().sort(function(a,b){return a.date<b.date?-1:1;}),v=l.filter(function(c){return (c.hasta||c.date)>=h;});
+  g('cgLista').innerHTML=v.length?v.map(function(c){return filaCong(c);}).join(''):'<p class="abnada">No hay congresos ni charlas agendados por ahora.</p>';g('cgAcc').hidden=!rol()||rol()==='asistente';}
+
+/* ---- Revisión e historial ---- */
+var TXR={revision:'los residentes no ven las preparaciones',esquemas:'los residentes no ven los esquemas',medicamentos:'residentes y asistentes no ven la guía de medicamentos'};
+function pintarRev(c,k){var r=S.rev[k]||{};c.hidden=!admin();if(!admin()||c.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'&&c.getAttribute('data-k')===k)return;c.setAttribute('data-k',k);
+  if(r.publicada)c.innerHTML='<h3>Visible para '+(k==='medicamentos'?'residentes y asistentes':'los residentes')+'</h3><p>Revisado por '+e(r.revisado_por)+', '+dia(r.revisado_el)+'. Si algo cambió, vuelva a confirmar la revisión.</p><div class="acciones" style="margin:0"><button type="button" class="btn sec" data-ab-otravez>Confirmar otra revisión</button><button type="button" class="btn sec" data-ab-ocultar>Ocultar</button><span class="dicho" role="status"></span></div>';
+  else formRev(c,k);}
+function formRev(c,k){c.innerHTML='<h3>Sin revisar: '+TXR[k]+'</h3><p>Cuando '+(k==='medicamentos'?'alguien la revise':'un asistente o farmacia lo revise')+', anote quién fue. Al confirmar, queda visible.</p><form data-ab-rev class="dos"><label class="campo"><span>Quién revisó</span><input name="quien" maxlength="80" autocomplete="off"></label><label class="campo"><span>Fecha de la revisión</span><input name="fecha" type="date" value="'+hoyIso()+'"></label><div class="acciones" style="margin:0;grid-column:1/-1"><button class="btn" type="submit">Confirmar la revisión y mostrarla</button><span class="dicho" role="status"></span></div></form>';}
+var CAMPOS={titulo:'Título',grupo:'Grupo',tratamiento:'Tratamiento',alertas:'Advertencias',fuentes:'Fuentes',marca:'Marca',principios:'Componentes',familia:'Familia',presentacion:'Presentación',precio_min:'Precio desde',precio_max:'Precio hasta',farmacias:'Farmacias',confirmado:'Confirmado',pasos:'Pasos',concentracion:'Concentración',dosis:'Dosis',avisos:'Advertencias',publicada:'Visible',revisado_por:'Revisado por',revisado_el:'Fecha'};
+function valor(x){return Array.isArray(x)?x.join(' '):x===true?'sí':x===false?'no':x==null||x===''?'vacío':String(x);}
+function pintarHist(){todos('[data-hist]').forEach(function(c){c.hidden=!edito();c.querySelector('.abhist').innerHTML=S.hist.length?S.hist.map(function(h){var d='',nuevo=/^(Agregó|Eliminó)/.test(h.que);if(!nuevo)Object.keys(CAMPOS).forEach(function(k){if(JSON.stringify(h.antes[k])!==JSON.stringify(h.despues[k]))d+='<small>'+CAMPOS[k]+': antes «'+e(valor(h.antes[k]))+'», ahora «'+e(valor(h.despues[k]))+'»</small>';});return '<div><b>'+e(h.que)+'</b><small>'+momento(h.cuando)+' · '+e(h.quien)+'</small>'+d+'</div>';}).join(''):'<p style="margin:0;color:var(--tenue)">Todavía no hay cambios.</p>';});}
+function pintar(){todos('[data-copia]').forEach(function(c){c.hidden=!S.sin;if(S.sin)c.textContent='Sin conexión. Está viendo la copia guardada en este teléfono el '+momento(S.cop);});
+  if(!S.edita){pintarEm();pintarMed();}pintarCong();pintarHist();}
+
+/* ---- Pestañas según el perfil ---- */
+function pestanas(em,md){var c=(window.OJO_AB?1:0)+(window.OJO_MED?2:0);window.OJO_AB=em;window.OJO_MED=md;
+  document.querySelector('.nav a[data-tab="antib"]').hidden=!em;document.querySelector('.nav a[data-tab="medic"]').hidden=!md;document.querySelector('.nav').classList.toggle('muchas',em||md);
+  if(c!==(em?1:0)+(md?2:0))window.dispatchEvent(new Event('ojo-vista'));}
+
+function lista(q){return q.then(function(r){return r.error?null:r.data;},function(){return null;});}
+function traer(){if(!sb)return Promise.resolve();var as=rol()==='asistente';
+  return Promise.all([lista(sb.from('preparaciones_revision').select('*')),lista(sb.from('medicamentos').select('*').limit(1000)),lista(sb.from('agenda').select('*').in('tipo',['Congreso','Charla'])),as?[]:lista(sb.from('preparaciones').select('*').order('orden')),as?[]:lista(sb.from('esquemas').select('*').order('orden').order('titulo'))]).then(function(r){
+    if(r[2])S.cong=r[2];
+    if(r[0]){S.rev={};r[0].forEach(function(x){S.rev[x.id]=x;});S.med=r[1]||[];S.pre=r[3]||[];S.esq=r[4]||[];
+      var c={at:new Date().toISOString(),rev:S.rev,pre:pub('revision')?S.pre:[],esq:pub('esquemas')?S.esq:[],med:pub('medicamentos')?S.med:[]};
+      if(c.pre.length||c.esq.length||c.med.length){try{localStorage.setItem(CL,JSON.stringify(c));}catch(x){}registrar();}else olvidar();
+      var ad=rol()==='admin';pestanas(!as&&((S.pre.length>0&&(pub('revision')||ad))||(S.esq.length>0&&(pub('esquemas')||ad))),S.med.length>0&&(pub('medicamentos')||ad));}
+    pintar();
+    if(edito())return lista(sb.from('preparaciones_historial').select('*').order('id',{ascending:false}).limit(100)).then(function(h){if(h){S.hist=h;pintarHist();}});});}
+function registrar(){if(!('serviceWorker' in navigator)||!window.isSecureContext)return;try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(x){}}
+
+/* ---- Acciones ---- */
+function lineas(t){return t.split('\n').map(function(x){return x.trim();}).filter(Boolean);}
+function falla(x){var m=x&&x.message||'';return 'No se pudo guardar. '+(/duplicate|unique/i.test(m)?'Ese producto ya está en la guía con la misma presentación.':m||'Revise su conexión.');}
+function repinta(){S.edita='';pintar();}
+g('abTabs').onclick=function(x){var b=x.target.closest('[data-via]');if(!b)return;S.via=b.getAttribute('data-via');S.edita='';g('abRev').innerHTML='';pintarEm();};
+g('abQ').oninput=function(){S.q=this.value;S.edita='';pintarEm();};
+g('abOtra').onclick=function(){S.via=this.getAttribute('data-a');S.edita='';pintarEm();};
+g('mdQ').oninput=function(){S.mq=this.value.replace(/^=/,'');S.edita='';pintarMed();};
+g('mdFiltro').onclick=function(x){var b=x.target.closest('[data-fam]');if(!b)return;S.mf=b.getAttribute('data-fam');S.edita='';pintarMed();};
+g('cgNuevoEv').onclick=function(){if(window.OJO_CONG)OJO_CONG('');};
+g('cgLista').onclick=function(x){var b=x.target.closest('[data-cg]');if(b&&window.OJO_CONG)OJO_CONG(S.cong.filter(function(c){return c.id===b.getAttribute('data-cg');})[0]);};
+[g('antib'),g('medic')].forEach(function(sec){
+sec.addEventListener('click',function(x){var b,c;
+  if((b=x.target.closest('[data-ab-ed]'))){S.edita=b.getAttribute('data-ab-ed');if(sec.id==='antib')pintarEm();else pintarMed();var f=sec.querySelector('.abed input');if(f)f.focus();}
+  else if(x.target.closest('[data-ab-no]'))repinta();
+  else if((b=x.target.closest('[data-comp]'))){var v=b.getAttribute('data-comp');S.mq=v?'='+v:'';g('mdQ').value='';S.mf='';S.edita='';pintarMed();g('mdQ').closest('.hoja').scrollIntoView({block:'start'});}
+  else if(x.target.closest('[data-ab-otravez]')){c=x.target.closest('.abrev');formRev(c,c.getAttribute('data-k'));c.querySelector('input').focus();}
+  else if((b=x.target.closest('[data-ab-ocultar]')))marcarRev(b.closest('.abrev').getAttribute('data-k'),{publicada:false},b.parentNode.querySelector('.dicho'));
+  else if((b=x.target.closest('[data-ab-borra]'))){if(!b.hasAttribute('data-ya')){b.setAttribute('data-ya','1');b.textContent='Confirmar: eliminar';return;}var fo=b.closest('form'),d=fo.querySelector('.dicho');d.textContent='Eliminando…';sb.from(fo.getAttribute('data-f')==='esq'?'esquemas':'medicamentos').delete().eq('id',fo.getAttribute('data-k')).then(function(r){if(r.error){d.textContent=falla(r.error);return;}S.edita='';traer();},function(y){d.textContent=falla(y);});}});
+sec.addEventListener('submit',function(x){x.preventDefault();var f=x.target,d=f.querySelector('.dicho'),t=f.getAttribute('data-f'),k=f.getAttribute('data-k'),o,m='',tabla;
+  if(f.hasAttribute('data-ab-rev')){var q=f.quien.value.trim(),fe=f.fecha.value;if(!q||!fe){d.textContent='Anote quién revisó y la fecha.';return;}marcarRev(f.closest('.abrev').getAttribute('data-k'),{publicada:true,revisado_por:q,revisado_el:fe},d);return;}
+  if(t==='pre'){var p=S.pre.filter(function(z){return z.id===k;})[0];tabla='preparaciones';o={presentacion:f.presentacion.value.trim(),pasos:lineas(f.pasos.value),concentracion:f.concentracion.value.trim(),avisos:lineas(f.avisos.value)};if(f.dosis)o.dosis=f.dosis.value.trim();m=revisarPre(p,o);}
+  else if(t==='esq'){tabla='esquemas';o={titulo:f.titulo.value.trim(),grupo:f.grupo.value.trim(),tratamiento:lineas(f.tratamiento.value),alertas:lineas(f.alertas.value),fuentes:lineas(f.fuentes.value)};if(!o.titulo||!o.grupo||!o.tratamiento.length)m='Complete el título, el grupo y el tratamiento.';}
+  else{tabla='medicamentos';var a=+f.precio_min.value.replace(/[^\d]/g,'')||null,b=+f.precio_max.value.replace(/[^\d]/g,'')||a,ant=S.med.filter(function(z){return z.id===k;})[0]||{};o={marca:f.marca.value.trim(),principios:f.principios.value.trim(),familia:f.familia.value.trim(),presentacion:f.presentacion.value.trim(),precio_min:a||b,precio_max:b,farmacias:f.farmacias.value.trim(),confirmado:f.confirmado.checked};
+    o.precio_fecha=!o.precio_min?null:(ant.precio_min===o.precio_min&&ant.precio_max===o.precio_max?ant.precio_fecha:hoyIso());if(!o.marca||!o.familia)m='Complete el nombre comercial y la familia.';else if(o.precio_min&&o.precio_max<o.precio_min)m='El precio «hasta» no puede ser menor que el «desde».';}
+  if(m){d.textContent=m;return;}d.textContent='Guardando…';
+  (k?sb.from(tabla).update(o).eq('id',k):sb.from(tabla).insert(o)).select('id').then(function(r){if(r.error||!r.data.length){d.textContent=falla(r.error);return;}S.edita='';traer();},function(y){d.textContent=falla(y);});});});
+function marcarRev(k,o,d){d.textContent='Guardando…';sb.from('preparaciones_revision').update(o).eq('id',k).select('id').then(function(r){if(r.error||!r.data.length){d.textContent=falla(r.error);return;}if(document.activeElement)document.activeElement.blur();traer();},function(x){d.textContent=falla(x);});}
+document.addEventListener('click',function(x){if(x.target&&x.target.id==='sesSalir')olvidar();},true);
+window.addEventListener('hashchange',function(){if(/^#(antib|medic|cong)$/.test(location.hash))traer();});
+window.addEventListener('ojo-agenda',function(){setTimeout(traer,300);});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&!S.edita)traer();});
+
+/* Sin internet: si no se puede entrar, ofrece la copia guardada en este teléfono. */
+var capa=g('acceso'),bot=document.createElement('div');bot.className='absinred';bot.hidden=true;bot.innerHTML='<p>Sin conexión puede consultar la última copia guardada en este teléfono.</p><button type="button" class="btn sec" style="margin-top:0">Ver la copia guardada</button>';capa.querySelector('.caja').appendChild(bot);
+var tarda=false;
+function ofrecer(){var v=capa.getAttribute('data-ver');if(v==='fuera')olvidar();bot.hidden=!(capa.classList.contains('ver')&&guardada()&&(v==='falla'||navigator.onLine===false||(v==='espera'&&tarda)));}
+new MutationObserver(ofrecer).observe(capa,{attributes:true,attributeFilter:['data-ver','class']});
+window.addEventListener('offline',ofrecer);window.addEventListener('online',function(){if(S.sin)location.reload();else ofrecer();});setTimeout(function(){tarda=true;ofrecer();},6000);ofrecer();
+bot.querySelector('button').onclick=function(){var x=guardada();if(!x)return;S.sin=true;S.pre=x.pre;S.esq=x.esq;S.med=x.med;S.rev=x.rev;S.cop=x.at;document.body.classList.add('sinred');pestanas(x.pre.length+x.esq.length>0,x.med.length>0);location.hash=x.pre.length+x.esq.length?'antib':'medic';window.dispatchEvent(new Event('ojo-vista'));capa.classList.remove('ver');pintar();};
+
+window.claude.use('db').then(function(){sb=OJO.sb;
+  if(rol()==='asistente'){var p=document.querySelector('.cab h1+p');if(p)p.textContent='Vea quién está de guardia en cada hospital, adónde referir, la guía de medicamentos de venta privada y los congresos agendados.';p=document.querySelector('#rol .ayuda');if(p)p.textContent='Quién está de guardia en cada hospital y qué médicos están disponibles. Filtre por hospital para ver el calendario del mes.';window.dispatchEvent(new Event('ojo-vista'));}
+  traer();});
+})();
+</script>
