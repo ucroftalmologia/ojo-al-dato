@@ -1,0 +1,41 @@
+<style>
+/* Espacio reservado mientras carga */
+.esq{display:inline-block;vertical-align:middle;max-width:100%;border-radius:6px;background:color-mix(in srgb,var(--tinta) 10%,transparent)!important;color:transparent!important;border-color:transparent!important;pointer-events:none;animation:esq 1.1s ease-in-out infinite alternate}
+@keyframes esq{to{opacity:.45}}
+.rcal .esq{display:block;height:10px;border-radius:4px}
+/* Botón que trabaja y confirma: el aro se vuelve check */
+.btn[data-e]{opacity:1!important;cursor:progress;text-align:center}
+.btn[data-e="ya"]{cursor:default}
+.btn[data-e]::before{content:"";display:inline-block;box-sizing:border-box;width:13px;height:13px;margin-right:8px;vertical-align:-1.5px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:aro .8s linear infinite}
+.btn[data-e="ya"]::before{width:7px;height:12px;margin:0 10px 0 3px;vertical-align:0;border-width:0 2.2px 2.2px 0;border-right-color:currentColor;border-radius:0;transform:rotate(45deg);animation:check .18s ease-out}
+@keyframes aro{to{transform:rotate(360deg)}}
+@keyframes check{from{opacity:0;transform:rotate(45deg) scale(.4)}}
+/* Lo que pasa antes de una acción delicada */
+.cuida{margin:0;font-size:13.5px;line-height:1.4;color:var(--tenue)}
+.dicho.alto{order:-1;flex:1 1 100%;color:var(--tinta);font-size:14.5px;line-height:1.4}
+/* Lo tocable parece botón, con 44 px de zona de toque */
+.btn.chico,.gev .acc .btn{position:relative;min-height:34px;padding:6px 13px;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.btn.chico[hidden]{display:none}
+.btn.chico::after{content:"";position:absolute;inset:-6px -3px}
+.gev .acc{gap:12px 6px;margin-top:10px;padding-bottom:3px}
+.raya{display:block;width:56px;height:6px;border-radius:3px;background:var(--acento);margin:6px 0 2px}
+#sesion{gap:8px;margin-top:12px}
+#sesion .enlace{position:relative;min-height:34px;padding:0 14px;border-radius:980px;background:color-mix(in srgb,var(--tinta) 6%,transparent)}
+#sesion .enlace::after{content:"";position:absolute;inset:-5px -3px}
+#sesion .enlace:disabled{opacity:.45}
+#sesion .enlace:hover{text-decoration:none;background:color-mix(in srgb,var(--tinta) 10%,transparent)}
+@media (max-width:640px){#sesion::before{content:"";display:block;order:1;flex-basis:100%;width:auto;height:0;margin:0;background:none}#sesion .enlace{order:2}#sesion #sesDicho{order:3}}
+.acceso .enlace{min-height:44px;padding:0 6px}
+.nav a{display:flex;align-items:center;justify-content:center;min-height:40px}
+.seg button{min-height:38px}
+.filtro{gap:8px}
+.filtro button{min-height:38px}
+#agenda>h2,#rol>h2{margin-bottom:14px}
+</style>
+<script>
+/* Un solo comportamiento para todos los botones que guardan: trabajando, listo y de vuelta. */
+window.OJO_BOTON=function(b,va){if(!b||b.hasAttribute('data-e'))return {bien:function(){},mal:function(){}};
+  var t=b.textContent,foco=document.activeElement===b,r;b.style.minWidth=b.offsetWidth+'px';b.disabled=true;b.setAttribute('data-e','va');b.setAttribute('aria-busy','true');b.textContent=va||'Guardando…';
+  function vuelve(){clearTimeout(r);b.textContent=t;b.disabled=false;b.removeAttribute('data-e');b.removeAttribute('aria-busy');b.style.minWidth='';if(foco&&document.activeElement===document.body&&b.offsetParent)b.focus({preventScroll:true});}
+  return {bien:function(x){b.textContent=x||'Guardado';b.setAttribute('data-e','ya');b.removeAttribute('aria-busy');r=setTimeout(vuelve,1500);},mal:vuelve};};
+</script>

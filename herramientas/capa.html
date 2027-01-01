@@ -141,7 +141,7 @@ function entrar(sesion){
     if(!p){dentro=false;g('fueraCorreo').textContent=sesion.user.email||'';ver('fuera');return;}
     OJO.rol=p.rol;OJO.nombre=p.nombre||'';OJO.correo=p.correo;document.body.setAttribute('data-rol',p.rol);
     try{yo=OJO.nombre||OJO.correo;}catch(e){}
-    var s=g('sesion');if(s){g('sesNombre').textContent=OJO.nombre||OJO.correo;g('sesRol').textContent=p.rol==='admin'?'Administración':p.rol==='jefe'?'Jefatura':p.rol==='asistente'?'Asistente':'';s.hidden=false;}
+    var s=g('sesion');if(s){g('sesNombre').textContent=OJO.nombre||OJO.correo;g('sesRol').textContent=p.rol==='admin'?'Administración':p.rol==='jefe'?'Jefatura':p.rol==='asistente'?'Asistente':'';s.hidden=false;if(!OJO.nombre)g('sesFoto').hidden=true;}
     capa.classList.remove('ver');soltar(db);
     if(p.rol==='admin')cargarAccesos();
     pintarAvisos();
@@ -153,23 +153,27 @@ sb.auth.onAuthStateChange(function(ev,sesion){
   if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN')setTimeout(function(){entrar(sesion);},0);
 });
 capa.addEventListener('click',function(e){var b=e.target.closest('[data-ir-a]');if(b)ver(b.getAttribute('data-ir-a'));});
-function ocupar(f,si){var b=f.querySelector('button[type="submit"]');if(b)b.disabled=si;}
+var TR=null;function ocupar(f,si){if(si)TR=OJO_BOTON(f.querySelector('button[type="submit"]'),{fLogin:'Entrando…',fCrear:'Creando la cuenta…'}[f.id]);else if(TR){TR.mal();TR=null;}}
 g('fLogin').onsubmit=function(e){e.preventDefault();var c=correoDe('aCorreo'),k=g('aClave').value,f=this;if(!valido(c)){decir('Escriba un correo válido.','mal');return;}if(!k){decir('Escriba su contraseña.','mal');return;}
-  ocupar(f,true);decir('Entrando…');sb.auth.signInWithPassword({email:c,password:k}).then(function(r){ocupar(f,false);if(r.error)decir(traducir(r.error),'mal');},function(x){ocupar(f,false);decir(traducir(x),'mal');});};
+  ocupar(f,true);decir('');sb.auth.signInWithPassword({email:c,password:k}).then(function(r){ocupar(f,false);if(r.error)decir(traducir(r.error),'mal');},function(x){ocupar(f,false);decir(traducir(x),'mal');});};
 g('fCrear').onsubmit=function(e){e.preventDefault();var c=correoDe('cCorreo'),k=g('cClave').value,f=this;if(!valido(c)){decir('Escriba un correo válido.','mal');return;}if(k.length<8){decir('La contraseña debe tener 8 caracteres o más.','mal');return;}
-  ocupar(f,true);decir('Creando la cuenta…');sb.auth.signUp({email:c,password:k,options:{emailRedirectTo:aqui}}).then(function(r){ocupar(f,false);if(r.error){decir(traducir(r.error),'mal');return;}
+  ocupar(f,true);decir('');sb.auth.signUp({email:c,password:k,options:{emailRedirectTo:aqui}}).then(function(r){ocupar(f,false);if(r.error){decir(traducir(r.error),'mal');return;}
     if(r.data&&r.data.session)return;
     if(r.data&&r.data.user&&r.data.user.identities&&!r.data.user.identities.length){ver('login','Ese correo ya tiene cuenta. Entre con su contraseña o recupérela.','mal');return;}
     ver('login','La cuenta quedó creada, pero falta activarla. Avise a quien administra Ojo al dato.','mal');},function(x){ocupar(f,false);decir(traducir(x),'mal');});};
 g('fNueva').onsubmit=function(e){e.preventDefault();var k=g('nClave').value,f=this;if(k.length<8){decir('La contraseña debe tener 8 caracteres o más.','mal');return;}
-  ocupar(f,true);decir('Guardando…');sb.auth.updateUser({password:k}).then(function(r){ocupar(f,false);if(r.error){decir(traducir(r.error),'mal');return;}recuperando=false;g('nClave').value='';if(dentro){capa.classList.remove('ver');decir('');var sd=g('sesDicho');if(sd){sd.textContent='Contraseña cambiada.';setTimeout(function(){sd.textContent='';},6000);}return;}decir('');sb.auth.getSession().then(function(s){entrar(s.data.session);});},function(x){ocupar(f,false);decir(traducir(x),'mal');});};
+  ocupar(f,true);decir('');sb.auth.updateUser({password:k}).then(function(r){ocupar(f,false);if(r.error){decir(traducir(r.error),'mal');return;}recuperando=false;g('nClave').value='';if(dentro){capa.classList.remove('ver');decir('');var sd=g('sesDicho');if(sd){sd.textContent='Contraseña cambiada.';setTimeout(function(){sd.textContent='';},6000);}return;}decir('');sb.auth.getSession().then(function(s){entrar(s.data.session);});},function(x){ocupar(f,false);decir(traducir(x),'mal');});};
 g('fueraSalir').onclick=function(){sb.auth.signOut();};
 g('fallaOtra').onclick=function(){location.reload();};
 document.addEventListener('click',function(e){var id=e.target&&e.target.id;if(id==='sesSalir')sb.auth.signOut();else if(id==='sesClave')ver('nueva');else if(id==='nCancelar'){if(dentro){capa.classList.remove('ver');decir('');}else{recuperando=false;sb.auth.signOut();ver('login');}}});
 
 /* Accesos: quién puede entrar y con qué rol. Solo administración. */
 var ROLES={residente:1,jefe:1,admin:1,asistente:1};
-function cargarAccesos(){var t=g('accTxt');if(!t)return;sb.from('personas').select('correo,nombre,rol').order('rol').order('nombre').then(function(res){if(res.error)return;OJO.personas=res.data;if(document.activeElement!==t)t.value=res.data.map(function(p){return p.correo+', '+p.nombre+(p.rol!=='residente'?', '+p.rol:'');}).join('\n');});}
+var accArm='';
+function desarmar(){accArm='';var b=g('accGuardar');if(!b)return;if(!b.hasAttribute('data-e'))b.textContent='Guardar accesos';g('accVolver').hidden=true;g('accDicho').classList.remove('alto');}
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='accTxt'&&accArm){desarmar();g('accDicho').textContent='';}});
+document.addEventListener('click',function(e){if(e.target&&e.target.id==='accVolver'){g('accDicho').textContent='La lista quedó como estaba.';cargarAccesos();}});
+function cargarAccesos(){var t=g('accTxt');if(!t)return;sb.from('personas').select('*').order('rol').order('nombre').then(function(res){if(res.error)return;OJO.personas=res.data;desarmar();var hoy=new Date().toLocaleDateString('sv'),f=res.data.filter(function(p){return p.desde&&p.desde>hoy;}),ds=g('accDesde');ds.hidden=!f.length;ds.textContent=f.length?'Todavía no pueden entrar: '+f.map(function(p){var q=p.desde.split('-');return p.nombre+' (desde el '+(+q[2])+'/'+(+q[1])+')';}).join(', ')+'.':'';if(document.activeElement!==t)t.value=res.data.map(function(p){return p.correo+', '+p.nombre+(p.rol!=='residente'?', '+p.rol:'');}).join('\n');});}
 document.addEventListener('click',function(e){if(!e.target||e.target.id!=='accGuardar')return;var d=g('accDicho'),filas=[],visto={},malas=[];
   g('accTxt').value.split('\n').forEach(function(l){l=l.trim();if(!l)return;var a=l.split(',').map(function(x){return x.trim();}),c=(a[0]||'').toLowerCase(),rol=(a[2]||'residente').toLowerCase();if(rol==='jefatura'||rol==='cojefe')rol='jefe';if(rol==='administrador'||rol==='administración'||rol==='administracion')rol='admin';
     if(!valido(c)||!ROLES[rol]){malas.push(l);return;}if(visto[c])return;visto[c]=1;filas.push({correo:c,nombre:(a[1]||'').slice(0,80),rol:rol,activo:true});});
@@ -177,9 +181,12 @@ document.addEventListener('click',function(e){if(!e.target||e.target.id!=='accGu
   if(!visto[OJO.correo])filas.push({correo:OJO.correo,nombre:OJO.nombre,rol:'admin',activo:true});
   else filas.forEach(function(f){if(f.correo===OJO.correo)f.rol='admin';});
   var quitar=(OJO.personas||[]).map(function(p){return p.correo;}).filter(function(c){return !visto[c]&&c!==OJO.correo;});
-  d.textContent='Guardando…';
+  var b=g('accGuardar'),clave=quitar.slice().sort().join();
+  if(quitar.length&&accArm!==clave){var ns=OJO.personas.filter(function(p){return quitar.indexOf(p.correo)>=0;}).map(function(p){return (p.nombre||p.correo)+(p.nombre?' ('+p.correo+')':'');});accArm=clave;b.textContent=ns.length===1?'Sí, quitar el acceso':'Sí, quitar los '+ns.length+' accesos';g('accVolver').hidden=false;d.classList.add('alto');
+    d.textContent='Va a quitarle el acceso a '+(ns.length>1?ns.slice(0,-1).join(', ')+' y '+ns[ns.length-1]:ns[0])+'. No se ha guardado nada todavía. Si fue un error, toque Dejar la lista como estaba.';return;}
+  desarmar();d.textContent='';var T=OJO_BOTON(b);
   sb.from('personas').upsert(filas).then(function(r){if(r.error)throw r.error;if(!quitar.length)return;return sb.from('personas').delete().in('correo',quitar).then(function(r2){if(r2.error)throw r2.error;});})
-    .then(function(){d.textContent='Guardado: '+filas.length+(filas.length===1?' persona puede entrar.':' personas pueden entrar.');cargarAccesos();},function(x){d.textContent='No se pudo guardar. '+(x&&x.message||'');});});
+    .then(function(){T.bien();d.textContent='Guardado: '+filas.length+(filas.length===1?' persona puede entrar.':' personas pueden entrar.');cargarAccesos();},function(x){T.mal();d.textContent='No se pudo guardar. '+(x&&x.message||'');});});
 /* Recordatorios dentro del app: una semana antes de dar una clase y, desde la tarde de ese día, subirla al Drive. */
 function sinTildes(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();}
 function isoLocal(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
