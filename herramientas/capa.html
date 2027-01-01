@@ -84,12 +84,14 @@ body:not([data-rol="admin"]) #accesos{display:none}
 var DIR='https://pcvtbxclvmgzoktmbrar.supabase.co',LLAVE='sb_publishable_TsWe-ZNvs_bJVNv7jlD2lA_o9a93r28';
 var OJO=window.OJO={rol:'',nombre:'',correo:''},capa=document.getElementById('acceso'),dice=document.getElementById('aDice');
 function g(id){return document.getElementById(id);}
-function ver(p,msg,clase){capa.setAttribute('data-ver',p);capa.classList.add('ver');decir(msg||'',clase);var i=capa.querySelector('[data-paso="'+p+'"] input');if(i)setTimeout(function(){try{i.focus();}catch(e){}},30);}
+function ver(p,msg,clase){if(p!=='espera')[].forEach.call(capa.querySelectorAll('form'),function(f){if(f._t){f._t.mal();f._t=null;}});capa.setAttribute('data-ver',p);capa.classList.add('ver');decir(msg||'',clase);var i=capa.querySelector('[data-paso="'+p+'"] input');if(i)setTimeout(function(){try{i.focus();}catch(e){}},30);}
 function decir(t,clase){dice.textContent=t;dice.className='dice'+(clase?' '+clase:'');}
 var soltar,dbLista=new Promise(function(r){soltar=r;});
 window.claude={use:function(n){if(n==='db')return dbLista;if(n==='user')return dbLista.then(function(){return {can:function(){return Promise.resolve(true);}};});return Promise.resolve(null);}};
 if(!window.supabase||!window.supabase.createClient){ver('falla');g('fallaOtra').onclick=function(){location.reload();};return;}
-var sb=window.supabase.createClient(DIR,LLAVE);window.OJO.sb=sb;
+var sb=window.supabase.createClient(DIR,LLAVE,{global:{fetch:function(u,o){if(!window.AbortController)return fetch(u,o);
+  var c=new AbortController(),t=setTimeout(function(){c.abort();},25000);o=Object.assign({},o);if(o.signal)o.signal.addEventListener('abort',function(){c.abort();});o.signal=c.signal;
+  return fetch(u,o).then(function(r){clearTimeout(t);return r;},function(e){clearTimeout(t);throw e;});}}});window.OJO.sb=sb;
 var COLS={turnos:['ym','date','h','n'],cambios:['ym','date','h','de','a','por','nota','at'],agenda:['ym','date','hora','fin','tit','tipo','lugar','quien','cat','grupo','correo','est','de','hasta','enlace']};
 function limpiar(t,o){var r={};COLS[t].forEach(function(k){if(o[k]!==undefined&&o[k]!==null)r[k]=o[k];});return r;}
 function datos(t,row){if(t==='config')return row.data||{};var r={};COLS[t].forEach(function(k){if(row[k]!==undefined&&row[k]!==null)r[k]=row[k];});return r;}
@@ -110,7 +112,7 @@ var db={
       var fila=limpiar(r.t,o);
       if(r.t==='agenda')return sb.from('agenda').update(fila).eq('id',r.id).select('id').then(function(res){if(res.error)throw res.error;if(res.data&&res.data.length){avisar('agenda');return res;}fila.id=r.id;return sb.from('agenda').insert(fila).then(hecho('agenda'));});
       fila.id=r.id;return sb.from(r.t).upsert(fila).then(hecho(r.t));},
-    delete:function(){return sb.from(r.t).delete().eq('id',r.id).then(hecho(r.t));},
+    delete:function(){return sb.from(r.t).delete().eq('id',r.id).select('id').then(function(res){if(r.t==='agenda'&&!res.error&&!(res.data&&res.data.length))throw {nada:1};return hecho(r.t)(res);});},
     get:function(){return sb.from(r.t).select('*').eq('id',r.id).limit(1).then(function(res){if(res.error)throw res.error;return fotoDoc(r.t,res.data[0]);});},
     onSnapshot:function(cb,err){return vivo(r.t,function(){return sb.from(r.t).select('*').eq('id',r.id).limit(1);},function(d){cb(fotoDoc(r.t,d[0]));},err);}};},
   collection:function(t){var fs=[];function armar(){var x=sb.from(t).select('*');fs.forEach(function(f){if(f[1]==='==')x=x.eq(f[0],f[2]);else if(f[1]==='in')x=x.in(f[0],f[2]);else if(f[1]==='>=')x=x.gte(f[0],f[2]);else if(f[1]==='>')x=x.gt(f[0],f[2]);});return x.limit(3000);}
@@ -143,7 +145,7 @@ function entrar(sesion){
     try{yo=OJO.nombre||OJO.correo;}catch(e){}
     var s=g('sesion');if(s){g('sesNombre').textContent=OJO.nombre||OJO.correo;g('sesRol').textContent=p.rol==='admin'?'Administración':p.rol==='jefe'?'Jefatura':p.rol==='asistente'?'Asistente':'';s.hidden=false;if(!OJO.nombre)g('sesFoto').hidden=true;}
     capa.classList.remove('ver');soltar(db);
-    if(p.rol==='admin')cargarAccesos();
+    if(p.rol==='admin')cargarAccesos().then(null,function(){g('accDicho').textContent='No se pudo cargar la lista. Revise su conexión.';});
     pintarAvisos();
   },function(){dentro=false;ver('falla');});
 }
@@ -153,11 +155,11 @@ sb.auth.onAuthStateChange(function(ev,sesion){
   if(ev==='INITIAL_SESSION'||ev==='SIGNED_IN')setTimeout(function(){entrar(sesion);},0);
 });
 capa.addEventListener('click',function(e){var b=e.target.closest('[data-ir-a]');if(b)ver(b.getAttribute('data-ir-a'));});
-var TR=null;function ocupar(f,si){if(si)TR=OJO_BOTON(f.querySelector('button[type="submit"]'),{fLogin:'Entrando…',fCrear:'Creando la cuenta…'}[f.id]);else if(TR){TR.mal();TR=null;}}
+function ocupar(f,si){if(f._t){f._t.mal();f._t=null;}if(si)f._t=OJO_BOTON(f.querySelector('button[type="submit"]'),{fLogin:'Entrando…',fCrear:'Creando la cuenta…'}[f.id]);}
 g('fLogin').onsubmit=function(e){e.preventDefault();var c=correoDe('aCorreo'),k=g('aClave').value,f=this;if(!valido(c)){decir('Escriba un correo válido.','mal');return;}if(!k){decir('Escriba su contraseña.','mal');return;}
-  ocupar(f,true);decir('');sb.auth.signInWithPassword({email:c,password:k}).then(function(r){ocupar(f,false);if(r.error)decir(traducir(r.error),'mal');},function(x){ocupar(f,false);decir(traducir(x),'mal');});};
+  ocupar(f,true);decir('');sb.auth.signInWithPassword({email:c,password:k}).then(function(r){if(r.error){ocupar(f,false);decir(traducir(r.error),'mal');}},function(x){ocupar(f,false);decir(traducir(x),'mal');});};
 g('fCrear').onsubmit=function(e){e.preventDefault();var c=correoDe('cCorreo'),k=g('cClave').value,f=this;if(!valido(c)){decir('Escriba un correo válido.','mal');return;}if(k.length<8){decir('La contraseña debe tener 8 caracteres o más.','mal');return;}
-  ocupar(f,true);decir('');sb.auth.signUp({email:c,password:k,options:{emailRedirectTo:aqui}}).then(function(r){ocupar(f,false);if(r.error){decir(traducir(r.error),'mal');return;}
+  ocupar(f,true);decir('');sb.auth.signUp({email:c,password:k,options:{emailRedirectTo:aqui}}).then(function(r){if(r.error){ocupar(f,false);decir(traducir(r.error),'mal');return;}
     if(r.data&&r.data.session)return;
     if(r.data&&r.data.user&&r.data.user.identities&&!r.data.user.identities.length){ver('login','Ese correo ya tiene cuenta. Entre con su contraseña o recupérela.','mal');return;}
     ver('login','La cuenta quedó creada, pero falta activarla. Avise a quien administra Ojo al dato.','mal');},function(x){ocupar(f,false);decir(traducir(x),'mal');});};
@@ -169,24 +171,39 @@ document.addEventListener('click',function(e){var id=e.target&&e.target.id;if(id
 
 /* Accesos: quién puede entrar y con qué rol. Solo administración. */
 var ROLES={residente:1,jefe:1,admin:1,asistente:1};
-var accArm='';
+var accArm='',accHora=0,NR={residente:'residente',jefe:'jefatura',admin:'administración',asistente:'asistente'};
+function listar(l){return l.length>1?l.slice(0,-1).join(', ')+' y '+l[l.length-1]:l[0];}
 function desarmar(){accArm='';var b=g('accGuardar');if(!b)return;if(!b.hasAttribute('data-e'))b.textContent='Guardar accesos';g('accVolver').hidden=true;g('accDicho').classList.remove('alto');}
+function escribirAcc(){desarmar();g('accTxt').value=(OJO.personas||[]).map(function(p){return p.correo+', '+p.nombre+(p.rol!=='residente'?', '+p.rol:'');}).join('\n');}
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='accTxt'&&accArm){desarmar();g('accDicho').textContent='';}});
-document.addEventListener('click',function(e){if(e.target&&e.target.id==='accVolver'){g('accDicho').textContent='La lista quedó como estaba.';cargarAccesos();}});
-function cargarAccesos(){var t=g('accTxt');if(!t)return;sb.from('personas').select('*').order('rol').order('nombre').then(function(res){if(res.error)return;OJO.personas=res.data;desarmar();var hoy=new Date().toLocaleDateString('sv'),f=res.data.filter(function(p){return p.desde&&p.desde>hoy;}),ds=g('accDesde');ds.hidden=!f.length;ds.textContent=f.length?'Todavía no pueden entrar: '+f.map(function(p){var q=p.desde.split('-');return p.nombre+' (desde el '+(+q[2])+'/'+(+q[1])+')';}).join(', ')+'.':'';if(document.activeElement!==t)t.value=res.data.map(function(p){return p.correo+', '+p.nombre+(p.rol!=='residente'?', '+p.rol:'');}).join('\n');});}
-document.addEventListener('click',function(e){if(!e.target||e.target.id!=='accGuardar')return;var d=g('accDicho'),filas=[],visto={},malas=[];
-  g('accTxt').value.split('\n').forEach(function(l){l=l.trim();if(!l)return;var a=l.split(',').map(function(x){return x.trim();}),c=(a[0]||'').toLowerCase(),rol=(a[2]||'residente').toLowerCase();if(rol==='jefatura'||rol==='cojefe')rol='jefe';if(rol==='administrador'||rol==='administración'||rol==='administracion')rol='admin';
-    if(!valido(c)||!ROLES[rol]){malas.push(l);return;}if(visto[c])return;visto[c]=1;filas.push({correo:c,nombre:(a[1]||'').slice(0,80),rol:rol,activo:true});});
-  if(malas.length){d.textContent='No se guardó. Revise estas líneas: '+malas.slice(0,3).join(' | ');return;}
-  if(!visto[OJO.correo])filas.push({correo:OJO.correo,nombre:OJO.nombre,rol:'admin',activo:true});
-  else filas.forEach(function(f){if(f.correo===OJO.correo)f.rol='admin';});
-  var quitar=(OJO.personas||[]).map(function(p){return p.correo;}).filter(function(c){return !visto[c]&&c!==OJO.correo;});
-  var b=g('accGuardar'),clave=quitar.slice().sort().join();
-  if(quitar.length&&accArm!==clave){var ns=OJO.personas.filter(function(p){return quitar.indexOf(p.correo)>=0;}).map(function(p){return (p.nombre||p.correo)+(p.nombre?' ('+p.correo+')':'');});accArm=clave;b.textContent=ns.length===1?'Sí, quitar el acceso':'Sí, quitar los '+ns.length+' accesos';g('accVolver').hidden=false;d.classList.add('alto');
-    d.textContent='Va a quitarle el acceso a '+(ns.length>1?ns.slice(0,-1).join(', ')+' y '+ns[ns.length-1]:ns[0])+'. No se ha guardado nada todavía. Si fue un error, toque Dejar la lista como estaba.';return;}
-  desarmar();d.textContent='';var T=OJO_BOTON(b);
-  sb.from('personas').upsert(filas).then(function(r){if(r.error)throw r.error;if(!quitar.length)return;return sb.from('personas').delete().in('correo',quitar).then(function(r2){if(r2.error)throw r2.error;});})
-    .then(function(){T.bien();d.textContent='Guardado: '+filas.length+(filas.length===1?' persona puede entrar.':' personas pueden entrar.');cargarAccesos();},function(x){T.mal();d.textContent='No se pudo guardar. '+(x&&x.message||'');});});
+document.addEventListener('click',function(e){if(e.target&&e.target.id==='accVolver'){escribirAcc();g('accDicho').textContent='La lista quedó como estaba.';}});
+function cargarAccesos(){if(!g('accTxt'))return Promise.resolve('');return sb.from('personas').select('*').order('rol').order('nombre').then(function(res){if(res.error)throw res.error;OJO.personas=res.data;escribirAcc();
+  var hoy=isoLocal(new Date()),f=res.data.filter(function(p){return p.desde&&p.desde>hoy;}),ds=g('accDesde'),n=res.data.length-f.length;ds.hidden=!f.length;ds.textContent=f.length?'Todavía no pueden entrar: '+f.map(function(p){var q=p.desde.split('-');return p.nombre+' (desde el '+(+q[2])+'/'+(+q[1])+')';}).join(', ')+'.':'';
+  return n+(n===1?' persona puede entrar':' personas pueden entrar')+(f.length?' y '+f.length+' más desde su fecha.':'.');});}
+function igualAcc(x,y){return !!x&&!!y&&(x.nombre||'')===(y.nombre||'')&&x.rol===y.rol&&(x.activo!==false)===(y.activo!==false);}
+/* Se envían solo las líneas que cambiaron: una lista abierta desde ayer no debe deshacer lo que otra persona, o el cambio de año, ya guardó. */
+document.addEventListener('click',function(e){if(!e.target||e.target.id!=='accGuardar')return;var d=g('accDicho'),b=g('accGuardar'),visto={},malas=[],base={},manda=[],nuevas=[],pasa=[];
+  if(!OJO.personas){d.textContent='La lista todavía no ha cargado. Espere un momento y vuelva a intentar.';cargarAccesos().then(function(){d.textContent='';},function(){d.textContent='No se pudo cargar la lista. Revise su conexión.';});return;}
+  OJO.personas.forEach(function(p){base[p.correo]=p;});
+  g('accTxt').value.split('\n').forEach(function(l){l=l.trim();if(!l)return;var a=l.split(',').map(function(x){return x.trim();}),c=(a[0]||'').toLowerCase(),n=(a[1]||'').slice(0,80),rol=(a[2]||'residente').toLowerCase();if(rol==='jefatura'||rol==='cojefe')rol='jefe';if(rol==='administrador'||rol==='administración'||rol==='administracion')rol='admin';
+    if(!valido(c)||!ROLES[rol]||(!n&&!(base[c]&&!base[c].nombre))||!a[2]&&/^(residente|jefe|jefatura|cojefe|admin|administrador|administraci[oó]n|asistente)$/i.test(n)){malas.push(l);return;}if(visto[c])return;visto[c]=1;if(c===OJO.correo)rol='admin';
+    var p=base[c],f={correo:c,nombre:n,rol:rol,activo:p?p.activo!==false:true};if(p&&igualAcc(p,f))return;manda.push(f);if(!p){nuevas.push(c);return;}
+    if(p.rol!==rol)pasa.push((p.nombre||c)+' pasa de '+(NR[p.rol]||p.rol)+' a '+NR[rol]);if(p.nombre!==n)pasa.push((p.nombre||c)+' pasa a llamarse '+n);});
+  if(malas.length){desarmar();d.textContent='No se guardó. Cada línea lleva correo, nombre y rol. Revise: '+malas.slice(0,3).join(' | ');return;}
+  var quitar=OJO.personas.filter(function(p){return !visto[p.correo]&&p.correo!==OJO.correo;}),qc=quitar.map(function(p){return p.correo;}),clave=JSON.stringify([qc,pasa]);
+  if(!manda.length&&!quitar.length){desarmar();d.textContent='No hay cambio que guardar.';return;}
+  if((quitar.length||pasa.length)&&accArm!==clave){accArm=clave;accHora=Date.now();b.textContent=pasa.length?'Sí, guardar los cambios':quitar.length===1?'Sí, quitar el acceso':'Sí, quitar los '+quitar.length+' accesos';g('accVolver').hidden=false;d.classList.add('alto');
+    d.textContent=(quitar.length?'Va a quitarle el acceso a '+listar(quitar.map(function(p){return (p.nombre||p.correo)+(p.nombre?' ('+p.correo+')':'');}))+'. ':'')+(pasa.length?listar(pasa)+'. ':'')+'No se ha guardado nada todavía. Si fue un error, toque Dejar la lista como estaba.';return;}
+  if(accArm&&Date.now()-accHora<700)return;
+  desarmar();d.textContent='';var T=OJO_BOTON(b),toca=manda.map(function(f){return f.correo;}).concat(qc);
+  sb.from('personas').select('*').in('correo',toca).then(function(r){if(r.error)throw r.error;var ya={};r.data.forEach(function(p){ya[p.correo]=p;});
+      var ch=toca.filter(function(c){return base[c]?(ya[c]?!igualAcc(base[c],ya[c]):qc.indexOf(c)<0):!!ya[c];});if(ch.length)throw {cambio:ch};
+      return manda.length?sb.from('personas').upsert(manda).then(function(r1){if(r1.error)throw r1.error;}):null;})
+    .then(function(){if(!qc.length)return;return sb.from('personas').delete().in('correo',qc).then(function(r2){if(r2.error)throw {parcial:manda.length>0,message:r2.error.message};});})
+    .then(function(){T.bien();return cargarAccesos().then(function(t){d.textContent='Guardado: '+t;},function(){d.textContent='Guardado.';});},
+      function(x){T.mal();if(x&&x.cambio)return cargarAccesos().then(function(){d.textContent='No se guardó: '+listar(x.cambio)+' cambió en otro lugar mientras usted editaba. La lista ya está al día; haga el cambio otra vez.';},function(){d.textContent='No se guardó. Revise su conexión.';});
+        if(x&&x.parcial)return cargarAccesos().then(function(){d.textContent='Se guardaron los cambios, pero no se pudo quitar a '+listar(quitar.map(function(p){return p.nombre||p.correo;}))+'. Intente de nuevo.';},function(){d.textContent='Se guardó solo una parte. Vuelva a abrir la página para ver cómo quedó.';});
+        d.textContent='No se pudo guardar. '+(x&&x.message||'');});});
 /* Recordatorios dentro del app: una semana antes de dar una clase y, desde la tarde de ese día, subirla al Drive. */
 function sinTildes(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();}
 function isoLocal(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}

@@ -10,6 +10,8 @@
 .btn[data-e="ya"]::before{width:7px;height:12px;margin:0 10px 0 3px;vertical-align:0;border-width:0 2.2px 2.2px 0;border-right-color:currentColor;border-radius:0;transform:rotate(45deg);animation:check .18s ease-out}
 @keyframes aro{to{transform:rotate(360deg)}}
 @keyframes check{from{opacity:0;transform:rotate(45deg) scale(.4)}}
+/* Falla de carga */
+.falla{margin:0;padding:12px 14px;border-top:1px solid var(--linea);color:var(--aviso);font-size:14.5px;line-height:1.4}
 /* Lo que pasa antes de una acción delicada */
 .cuida{margin:0;font-size:13.5px;line-height:1.4;color:var(--tenue)}
 .dicho.alto{order:-1;flex:1 1 100%;color:var(--tinta);font-size:14.5px;line-height:1.4}
@@ -20,7 +22,7 @@
 .gev .acc{gap:12px 6px;margin-top:10px;padding-bottom:3px}
 .raya{display:block;width:56px;height:6px;border-radius:3px;background:var(--acento);margin:6px 0 2px}
 #sesion{gap:8px;margin-top:12px}
-#sesion .enlace{position:relative;min-height:34px;padding:0 14px;border-radius:980px;background:color-mix(in srgb,var(--tinta) 6%,transparent)}
+#sesion .enlace{position:relative;min-height:34px;padding:0 14px;border-radius:980px;color:var(--tinta);background:color-mix(in srgb,var(--tinta) 7%,transparent)}
 #sesion .enlace::after{content:"";position:absolute;inset:-5px -3px}
 #sesion .enlace:disabled{opacity:.45}
 #sesion .enlace:hover{text-decoration:none;background:color-mix(in srgb,var(--tinta) 10%,transparent)}

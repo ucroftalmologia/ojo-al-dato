@@ -222,15 +222,15 @@ function pinta(){var ns=[];T.forEach(function(x){if(ns.indexOf(x.n)<0)ns.push(x.
   var o=G.a&&x?deQ(G.a,tipo(x.h)):[],y=una(G.otra);if(y&&y.n!==G.a){G.otra='';y=null;}g('cgOtra').innerHTML=opc(o,G.otra,G.a&&!o.length?'No tiene guardias próximas':'Ninguna, solo la cubre');g('cgOtra').disabled=!o.length;
   var h='',doble=false;if(x&&G.a){h='<b>'+E(G.a)+'</b> hará la guardia del '+E(txt(x))+(y?', y <b>'+E(G.de)+'</b> la del '+E(txt(y)):'')+'.';
     [[G.a,x],[G.de,y]].forEach(function(p){if(!p[1])return;var c=T.filter(function(t){return t.n===p[0]&&t.date===p[1].date&&!tipo(t.h)&&!tipo(p[1].h)&&t.id!==G.id&&t.id!==G.otra;})[0];if(c&&c.h===p[1].h)doble=true;if(c)h+='<span class="ojo">Ojo: '+E(p[0])+' ya tiene guardia ese mismo día en '+E(rhNom(c.h))+'.</span>';});}
-  g('cgRes').innerHTML=h;g('cgOk').disabled=!(x&&G.a)||doble;}
-function guardar(){var x=una(G.id),y=una(G.otra),d=g('cgDicho'),b=g('cgOk'),de=G.de,a=G.a;if(!x||!a)return;var T=OJO_BOTON(b);d.textContent='';
+  g('cgRes').innerHTML=h;g('cgOk').disabled=!(x&&G.a)||doble||g('cgOk').hasAttribute('data-e');}
+function guardar(){var x=una(G.id),y=una(G.otra),d=g('cgDicho'),b=g('cgOk'),de=G.de,a=G.a;if(!x||!a||b.hasAttribute('data-e'))return;var TB=OJO_BOTON(b);d.textContent='';
   var ids=y?[x.id,y.id]:[x.id],sb=OJO.sb,nota=g('cgNota').value.trim().slice(0,200);function ok(q){if(q.error)throw q.error;return q;}
   sb.from('turnos').select('id,n').in('id',ids).then(ok).then(function(q){var v={};q.data.forEach(function(r){v[r.id]=r.n;});if(v[x.id]!==x.n||(y&&v[y.id]!==y.n))throw {viejo:1};
     var F=[{id:x.id,ym:x.date.slice(0,7),date:x.date,h:x.h,n:a}],C=[{ym:x.date.slice(0,7),date:x.date,h:x.h,de:de,a:a,por:OJO.nombre||OJO.correo,nota:nota,at:Date.now()}];
     if(y){F.push({id:y.id,ym:y.date.slice(0,7),date:y.date,h:y.h,n:de});C.push({ym:y.date.slice(0,7),date:y.date,h:y.h,de:a,a:de,por:OJO.nombre||OJO.correo,nota:nota,at:Date.now()-1});}
     return sb.from('turnos').upsert(F).then(ok).then(function(){return sb.from('cambios').insert(C).then(ok).then(function(){return true;},function(){return false;});});})
-  .then(function(reg){T.mal();cerrar();OJO_BOTON(g('cgAbrir')).bien('Cambio guardado');d.textContent='Cambio guardado. Ya sale en el calendario.'+(reg?'':' No se pudo anotar en la lista de cambios.');R.mes=x.date.slice(0,7);R.dia=null;R.sel=null;suscribirMes();pintarRol();pintarEditor();OJO.avisar('turnos');OJO.avisar('cambios');},
-  function(e){T.mal();if(e&&e.viejo){d.textContent='Esa guardia cambió mientras llenaba esto. Revise de nuevo antes de guardar.';traer().then(pinta,function(){});}else{d.textContent='No se guardó. Revise su conexión e intente de nuevo.';}});}
+  .then(function(reg){TB.mal();cerrar();OJO_BOTON(g('cgAbrir')).bien('Cambio guardado');d.textContent='Cambio guardado. Ya sale en el calendario.'+(reg?'':' No se pudo anotar en la lista de cambios.');R.mes=x.date.slice(0,7);R.dia=null;R.sel=null;suscribirMes();pintarRol();pintarEditor();OJO.avisar('turnos');OJO.avisar('cambios');},
+  function(e){TB.mal();pinta();if(e&&e.viejo){d.textContent='Esa guardia cambió mientras llenaba esto. Revise de nuevo antes de guardar.';traer().then(pinta,function(){});}else{d.textContent='No se guardó. Revise su conexión e intente de nuevo.';}});}
 document.addEventListener('click',function(e){var i=e.target&&e.target.id;if(i==='cgAbrir')abrir();else if(i==='cgCancelar'){cerrar();g('cgDicho').textContent='';}else if(i==='cgOk')guardar();});
 document.addEventListener('change',function(e){var k={cgDe:'de',cgCual:'id',cgA:'a',cgOtra:'otra'}[e.target&&e.target.id];if(k){G[k]=e.target.value;pinta();}});
 })();
