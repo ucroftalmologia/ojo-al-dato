@@ -18,9 +18,6 @@
 .acceso .dice.bien{color:var(--ok)}
 .acceso [data-paso]{display:none}
 .acceso[data-ver="login"] [data-paso="login"],.acceso[data-ver="crear"] [data-paso="crear"],.acceso[data-ver="olvido"] [data-paso="olvido"],.acceso[data-ver="nueva"] [data-paso="nueva"],.acceso[data-ver="fuera"] [data-paso="fuera"],.acceso[data-ver="espera"] [data-paso="espera"],.acceso[data-ver="falla"] [data-paso="falla"]{display:block}
-.sesion{margin:10px 0 0;font-size:14.5px;color:var(--tenue);display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
-.sesion b{color:var(--tinta);font-weight:600}
-.cab .sesion::before{display:none}
 body:not([data-rol="jefe"]):not([data-rol="admin"]) #rol details.plegable{display:none}
 body:not([data-rol="admin"]) #accesos{display:none}
 #accesos .listas{padding:0 16px 16px}
@@ -37,11 +34,11 @@ body:not([data-rol="admin"]) #accesos{display:none}
 <div class="acceso ver" id="acceso" data-ver="espera" role="dialog" aria-modal="true" aria-label="Entrar a Ojo al dato">
   <div class="caja">
     <div class="marca">__LOGO__<span>Ojo al dato</span></div>
-    <p class="sub">Residentes Oftalmología</p>
+    <p class="sub">Quién está de guardia, las clases de la semana y su pago. Para residentes de Oftalmología.</p>
     <div data-paso="espera"><p>Cargando…</p></div>
     <form data-paso="login" id="fLogin" novalidate>
       <h2>Entrar</h2>
-      <label for="aCorreo">Correo</label><input id="aCorreo" type="email" autocomplete="email" inputmode="email" required>
+      <label for="aCorreo">Correo</label><input id="aCorreo" type="email" autocomplete="email" inputmode="email" aria-describedby="aCual" required><p class="pista" id="aCual">Use el correo que dio a la jefatura.</p>
       <label for="aClave">Contraseña</label><input id="aClave" type="password" autocomplete="current-password" required>
       <button class="btn" type="submit">Entrar</button>
       <div class="otros"><button type="button" class="enlace" data-ir-a="crear">Crear mi cuenta</button><button type="button" class="enlace" data-ir-a="olvido">Olvidé mi contraseña</button></div>
@@ -144,7 +141,7 @@ function entrar(sesion){
     OJO.rol=p.rol;OJO.nombre=p.nombre||'';OJO.correo=p.correo;document.body.setAttribute('data-rol',p.rol);
     try{yo=OJO.nombre||OJO.correo;}catch(e){}
     var s=g('sesion');if(s){g('sesNombre').textContent=OJO.nombre||OJO.correo;g('sesRol').textContent=p.rol==='admin'?'Administración':p.rol==='jefe'?'Jefatura':p.rol==='asistente'?'Asistente':'';s.hidden=false;if(!OJO.nombre)g('sesFoto').hidden=true;}
-    capa.classList.remove('ver');soltar(db);
+    capa.classList.remove('ver');soltar(db);window.dispatchEvent(new Event('ojo-dentro'));
     if(p.rol==='admin')cargarAccesos().then(null,function(){g('accDicho').textContent='No se pudo cargar la lista. Revise su conexión.';});
     pintarAvisos();
   },function(){dentro=false;ver('falla');});

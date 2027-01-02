@@ -1,4 +1,4 @@
-/* Deja abrir el sitio sin internet para consultar «Antibióticos: preparación».
+/* Deja abrir el sitio sin internet para consultar el rol de guardias y Emergencias.
    Siempre intenta primero la red; la copia guardada solo se usa si no hay conexión. */
 var CAJA='ojo-1',LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js';
 self.addEventListener('install',function(e){e.waitUntil(caches.open(CAJA).then(function(c){return Promise.all([c.add(new Request('./',{cache:'reload'})),c.add(new Request(LIB,{mode:'cors'}))]);}).then(function(){return self.skipWaiting();}));});

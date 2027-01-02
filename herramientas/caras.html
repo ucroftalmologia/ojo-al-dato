@@ -160,7 +160,7 @@ function buena(f){return typeof f==='string'&&/^data:image\/(jpeg|png|webp);base
 function ini(n){var p=String(n).replace(/^(dr|dra)\.?\s+/i,'').split(/\s+/);return ((p[0]||'').charAt(0)+(p[1]||'').charAt(0)).toUpperCase();}
 function dentro(n){var x=F[n];return !x?e(ini(n)):buena(x.foto)?'<img src="'+x.foto+'" alt="">':x.avatar&&typeof x.avatar.p==='number'?dibujo(x.avatar):e(ini(n));}
 var mala=false;window.OJO_CARAS=function(n){if(!n||mala)return '';if(!lista)return '<span class="caras" style="display:flex" aria-hidden="true">'+String(n).split(' y ').map(function(){return '<i class="cara esq"></i>';}).join('')+'</span>';return '<span class="caras" style="display:flex" aria-hidden="true">'+String(n).split(' y ').map(function(x){return '<i class="cara">'+dentro(x)+'</i>';}).join('')+'</span>';};
-function traer(){if(!sb)return;sb.from('fotos').select('nombre,foto,avatar').then(function(r){if(r.error){if(!lista){mala=true;g('sesFoto').hidden=true;if(window.pintarRol)window.pintarRol();}return;}mala=false;F={};r.data.forEach(function(x){F[x.nombre]=x;});lista=true;if(window.OJO&&OJO.nombre){g('sesFoto').hidden=false;g('sesFoto').disabled=false;}if(window.pintarRol)window.pintarRol();},function(){});}
+function traer(){if(!sb)return;sb.from('fotos').select('nombre,foto,avatar').then(function(r){if(r.error){if(!lista){mala=true;g('sesFoto').hidden=true;if(window.pintarRol)window.pintarRol();}return;}mala=false;F={};r.data.forEach(function(x){F[x.nombre]=x;});lista=true;if(window.OJO&&OJO.nombre){g('sesFoto').hidden=false;g('sesFoto').disabled=false;}window.dispatchEvent(new Event('ojo-fotos'));if(window.pintarRol)window.pintarRol();},function(){});}
 
 /* ---- Editor ---- */
 var Q={n:'',t:'avatar',a:sano({}),img:null,z:1,x:0,y:0,vieja:''},lienzo=document.createElement('canvas');lienzo.width=lienzo.height=240;
@@ -174,7 +174,7 @@ function pintar(){Array.prototype.forEach.call(g('fTipo').children,function(b){b
   pv.innerHTML=dibujo(Q.a);
   g('fOps').innerHTML=OPS.map(function(o){var k=o[0],h='<div><span>'+o[1]+'</span><div class="op">';for(var i=0;i<MAX[k];i++){var c={};Object.keys(Q.a).forEach(function(z){c[z]=Q.a[z];});c[k]=i;h+='<button type="button" data-k="'+k+'" data-v="'+i+'" aria-pressed="'+(Q.a[k]===i)+'" aria-label="'+o[1]+' '+(i+1)+'"'+(o[2]?' class="col" style="background:'+o[2][i]+'"></button>':'>'+dibujo(c)+'</button>');}return h+'</div></div>';}).join('');}
 function trazo(){var im=Q.img,m=Math.min(im.width,im.height),e2=240/m*Q.z,w=im.width*e2,h=im.height*e2,lx=(w-240)/2,ly=(h-240)/2;Q.x=Math.max(-lx,Math.min(lx,Q.x));Q.y=Math.max(-ly,Math.min(ly,Q.y));var c=lienzo.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,240,240);c.imageSmoothingQuality='high';c.drawImage(im,-lx+Q.x,-ly+Q.y,w,h);}
-function cerrar(){g('fCapa').hidden=true;document.body.style.overflow='';g('sesFoto').focus();}
+function cerrar(){g('fCapa').hidden=true;document.body.style.overflow='';g('cuentaBtn').focus();}
 g('sesFoto').onclick=function(){var j=jefa();g('fQuienC').hidden=!j;if(j)g('fQuien').innerHTML=nombres().map(function(n){return '<option>'+e(n)+'</option>';}).join('');pone(OJO.nombre);g('fCapa').hidden=false;document.body.style.overflow='hidden';g('fNo').focus();};
 g('fQuien').onchange=function(){pone(this.value);};
 g('fNo').onclick=cerrar;g('fCapa').onclick=function(x){if(x.target===this)cerrar();};

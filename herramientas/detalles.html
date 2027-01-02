@@ -21,20 +21,16 @@
 .btn.chico::after{content:"";position:absolute;inset:-6px -3px}
 .gev .acc{gap:12px 6px;margin-top:10px;padding-bottom:3px}
 .raya{display:block;width:56px;height:6px;border-radius:3px;background:var(--acento);margin:6px 0 2px}
-#sesion{gap:8px;margin-top:12px}
-#sesion .enlace{position:relative;min-height:34px;padding:0 14px;border-radius:980px;color:var(--tinta);background:color-mix(in srgb,var(--tinta) 7%,transparent)}
-#sesion .enlace::after{content:"";position:absolute;inset:-5px -3px}
-#sesion .enlace:disabled{opacity:.45}
-#sesion .enlace:hover{text-decoration:none;background:color-mix(in srgb,var(--tinta) 10%,transparent)}
-@media (max-width:640px){#sesion::before{content:"";display:block;order:1;flex-basis:100%;width:auto;height:0;margin:0;background:none}#sesion .enlace{order:2}#sesion #sesDicho{order:3}}
 .acceso .enlace{min-height:44px;padding:0 6px}
-.nav a{display:flex;align-items:center;justify-content:center;min-height:40px}
 .seg button{min-height:38px}
 .filtro{gap:8px}
 .filtro button{min-height:38px}
 #agenda>h2,#rol>h2{margin-bottom:14px}
 </style>
 <script>
+/* Copia del rol en este teléfono, para verlo sin internet. */
+window.OJO_COPIA=function(){try{var x=JSON.parse(localStorage.getItem('ojo-rol-v1')||'null');return x&&x.f&&x.f.length?x:null;}catch(e){return null;}};
+window.OJO_OLVIDA=function(){try{localStorage.removeItem('ojo-rol-v1');}catch(e){}};
 /* Un solo comportamiento para todos los botones que guardan: trabajando, listo y de vuelta. */
 window.OJO_BOTON=function(b,va){if(!b||b.hasAttribute('data-e'))return {bien:function(){},mal:function(){}};
   var t=b.textContent,foco=document.activeElement===b,r;b.style.minWidth=b.offsetWidth+'px';b.disabled=true;b.setAttribute('data-e','va');b.setAttribute('aria-busy','true');b.textContent=va||'Guardando…';

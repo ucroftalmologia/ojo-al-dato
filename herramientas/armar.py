@@ -8,7 +8,7 @@ logo=re.search(r'<svg class="logo".*?</svg>',base,re.S).group(0).replace(' class
 capa=capa.replace('__LOGO__',logo)
 s=base
 s=re.sub(r'<meta name="claude:search"[^>]*>','<meta name="description" content="Agenda de clases, rol de guardias y herramientas de los residentes de Oftalmología.">\n<meta name="robots" content="noindex">\n<meta property="og:title" content="Ojo al dato - Residentes Oftalmología">\n<meta property="og:description" content="Agenda de clases, rol de guardias y herramientas de los residentes de Oftalmología.">\n<meta property="og:type" content="website">\n<meta property="og:image" content="https://ucroftalmologia.github.io/ojo-al-dato/vista.png">\n<meta name="twitter:card" content="summary_large_image">\n<link rel="icon" type="image/svg+xml" href="icono.svg">\n<link rel="apple-touch-icon" href="icono.png">\n<meta name="theme-color" content="#f5f5f7">',s,count=1)
-s=rep(s,'  <div class="ejemplo" id="ejemplo" data-vista="pago">','  <p class="sesion" id="sesion" hidden><b id="sesNombre"></b><span id="sesRol"></span><button type="button" class="enlace" id="sesFoto" disabled>Mi foto</button><button type="button" class="enlace" id="sesClave">Cambiar contraseña</button><button type="button" class="enlace" id="sesSalir">Salir</button><span id="sesDicho" role="status"></span></p>\n  <div class="ejemplo" id="ejemplo" data-vista="pago">')
+s=rep(s,'<!--SESION-->','<div class="sesion" id="sesion" hidden><button type="button" class="bola" id="cuentaBtn" aria-expanded="false" aria-controls="cuentaPanel" aria-label="Mi cuenta"></button>\n    <div class="desple" id="cuentaPanel" hidden><p><b id="sesNombre"></b><span id="sesRol"></span></p><button type="button" class="enlace" id="sesFoto" disabled>Mi foto</button><button type="button" class="enlace" id="sesClave">Cambiar contraseña</button><button type="button" class="enlace" id="sesSalir">Salir</button></div></div>')
 # la jefatura ahora se define por rol en Accesos
 s=rep(s,'<label class="campo"><span>Jefe y cojefe de residentes, uno por línea</span>','<label class="campo" hidden><span>Jefe y cojefe de residentes, uno por línea</span>')
 s=rep(s,'<summary>Listas: residentes, retinólogos, jefatura, cumpleaños y Drive</summary>','<summary>Listas: residentes, médicos, cumpleaños, Zoom y Drive</summary>')
@@ -26,7 +26,7 @@ s=rep(s,'por:yo,nota:nota','por:(window.OJO&&(OJO.nombre||OJO.correo))||yo,nota:
 # recordatorios dentro del app, sin correo
 s=rep(s,"A.panel={tipo:'correo',ev:b2};pintarPanel();$('agPanel').scrollIntoView({block:'nearest'});$('agDicho').textContent='Clase marcada como dada.';","A.panel=null;pintarPanel();$('agDicho').textContent='Clase marcada como dada. A quien la dio le aparece el aviso de subirla al Drive.';if(window.OJO&&OJO.avisos)OJO.avisos();")
 s=rep(s,'<label class="campo"><span>Correo de quien da la clase</span>','<label class="campo" hidden><span>Correo de quien da la clase</span>')
-s=rep(s,'</header>','</header>\n<div class="avisos" id="avisos" hidden aria-live="polite"></div>')
+s=rep(s,'</header>','</header>\n<p class="sesdicho" id="sesDicho" role="status"></p>\n<div class="avisos" id="avisosCg" hidden aria-live="polite"></div>\n<div class="avisos" id="avisos" hidden aria-live="polite"></div>')
 # cargar el mes: solo jefatura y administración
 s=rep(s,'  <div class="hoja" id="cajaCambios" style="margin-top:12px"><div class="mesnav" style="border-bottom:0"><h3 style="text-align:left;font-size:18px">Cambios de guardia registrados</h3>','''  <details class="hoja plegable" id="cargarMes" style="margin-top:12px"><summary>Cargar el mes</summary>
     <div class="listas">
@@ -59,6 +59,8 @@ s=rep(s,'<!--ANTIB-->\n',ab)
 capa+=abjs
 # fotos y avatares
 capa+=open('herramientas/caras.html',encoding='utf-8').read().replace('<!--CORTE-->','')
+# encabezado, menú de abajo, buscador, avisos de cambios de guardia y copia del rol
+capa+=open('herramientas/mejoras.html',encoding='utf-8').read()
 k=s.rindex('<script>')
 s=s[:k]+capa+s[k:]
 # cargar.html usa funciones internas del app: se le prestan al final del bloque principal
